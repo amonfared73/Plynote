@@ -1,0 +1,235 @@
+import {Chess} from './chess.js'
+import {paint} from './board.js'
+import {installDrag} from './drag.js'
+import {playMove} from './sounds.js'
+import {animateMove,tipKing} from './motion.js'
+import {arrowLayer} from './arrows.js'
+import {promote} from './promotion.js'
+
+const $=id=>document.getElementById(id)
+const trainer=$('trainer'),board=$('pboard')
+const stages=['easy','medium','hard']
+let stage='easy',rows=[],current,line=[],game,last,black,selected,ply=0
+let state='loading',timer,request=0,hint=0,engine,progress
+function save(){
+ try{
+  localStorage.setItem('puzzleStage',stage)
+  localStorage.setItem('training-'+stage,JSON.stringify(progress))
+ }catch{}
+}
+function message(text){$('pmsg').textContent=text}
+function stop(){
+ board.setAttribute('aria-busy','false')
+ clearTimeout(timer)
+ engine?.terminate()
+ engine=null
+}
+function controls(){
+ const ready=state==='turn'
+ $('pRetry').classList.toggle('retryNow',state==='mistake')
+ $('pHint').disabled=!ready
+ $('pSolve').disabled=!ready
+ $('pNext').textContent=state==='done'?'Next puzzle':'Skip'
+ $('pCount').textContent=progress.solved.length.toLocaleString()+' / '+rows.length.toLocaleString()+' solved'
+ $('pStreak').textContent='Streak '+progress.streak
+ $('pLine').textContent=game.history().join('  ·  ')
+ $('pLine').scrollLeft=$('pLine').scrollWidth
+}
+function draw(){
+ paint(board,game,last||{},black)
+ if(selected){
+  board.querySelector('[data-square="'+selected+'"]').classList.add('picked')
+  for(const m of game.moves({square:selected,verbose:true}))board.querySelector('[data-square="'+m.to+'"]').classList.add('target')
+ }
+ if(hint&&state==='turn'){
+  const uci=line[ply]
+  board.querySelector('[data-square="'+uci.slice(0,2)+'"]').classList.add('picked')
+  if(hint>1){
+   const {svg,arrow}=arrowLayer(black)
+   arrow(uci,'#35e982','Solution hint')
+   board.append(svg)
+  }
+ }
+}
+function pieces(){
+ return new Map(Array.from(board.children,c=>[c.dataset.square,c.querySelector('span')]))
+}
+function move(uci,dragged=false){
+ const old=pieces()
+ selected=null;hint=0
+ last=game.move(uci);ply++
+ draw()
+ if(!dragged)animateMove(board,old,last,false)
+ tipKing(board,!dragged)
+ playMove(last)
+}
+function opponent(){
+ move(line[ply])
+ state='turn'
+ message((black?'Black':'White')+' to move'+(game.inCheck()?' · In check':''))
+ controls()
+}
+function start(){
+ stop()
+ current=rows[progress.index]
+ const [id,fen,moves,rating]=current
+ game=new Chess(fen);line=moves.split(' ');ply=0;last=selected=null;hint=0
+ black=game.turn()==='w'
+ state='intro'
+ $('pMeta').textContent='#'+id+' · Rating '+rating
+ $('pActions').hidden=false
+ message('Watch the opening move…')
+ draw();controls()
+ timer=setTimeout(opponent,450)
+}
+function skipSolved(){
+ const solved=new Set(progress.solved)
+ for(let n=0;n<rows.length;n++){
+  if(!solved.has(rows[progress.index][0]))break
+  progress.index=(progress.index+1)%rows.length
+  progress.assisted=false
+ }
+}
+async function load(name){
+ stop()
+ const id=++request
+ stage=name
+ state='loading'
+ for(const b of trainer.querySelectorAll('[data-stage]'))b.setAttribute('aria-pressed',String(b.dataset.stage===name))
+ $('pActions').hidden=true
+ $('pMeta').textContent='Loading…'
+ message('Opening puzzle bank…')
+ board.replaceChildren()
+ try{
+  const data=await fetch(name+'.json').then(r=>r.json())
+  if(request!==id||!trainer.open)return
+  rows=data
+  progress={index:0,solved:[],streak:0,assisted:false}
+  try{Object.assign(progress,JSON.parse(localStorage.getItem('training-'+name)))}catch{}
+  skipSolved();save();start()
+ }catch{message('Could not load puzzles. Tap a stage to retry.')}
+}
+function assist(){
+ progress.assisted=true
+ progress.streak=0
+ save()
+}
+function complete(revealed){
+ state='done'
+ const id=current[0]
+ if(!revealed&&!progress.solved.includes(id)){
+  progress.solved.push(id)
+  if(!progress.assisted)progress.streak++
+ }
+ save()
+ const tags=current[4].split(' ').filter(t=>!['short','long','veryLong','oneMove'].includes(t)).slice(0,3)
+ message((revealed?'Solution':progress.assisted?'Solved with practice':'Solved!')+' · '+tags.join(', ').replace(/([a-z])([A-Z0-9])/g,'$1 $2').toLowerCase())
+ controls()
+}
+function explain(trial,san){
+ board.setAttribute('aria-busy','true')
+ const w=engine=new Worker('stockfish-17.1-lite-single-03e3232.js')
+ w.onerror=()=>{if(engine===w)stop()}
+ w.onmessage=({data})=>{
+  if(engine!==w||!data.startsWith('bestmove '))return
+  try{
+   const reply=trial.move(data.split(' ')[1])
+   message(san+' is outside the puzzle line. Stockfish replies '+reply.san+'. Tap Retry.')
+  }catch{}
+  stop()
+ }
+ w.postMessage('position fen '+trial.fen())
+ w.postMessage('go depth 10')
+}
+function attempt(m,dragged){
+ stop()
+ const trial=new Chess(game.fen())
+ trial.move(m)
+ if(m.lan!==line[ply]&&!trial.isCheckmate()){
+  assist()
+  state='mistake'
+  move(m,dragged)
+  const square=board.querySelector('[data-square="'+m.to+'"]')
+  square.classList.add('mistake')
+  if(!dragged)square.classList.add('afterSlide')
+  controls()
+  message(m.san+' is outside the puzzle line. Tap Retry.')
+  if(!trial.isGameOver())explain(trial,m.san)
+  return
+ }
+ move(m,dragged)
+ if(ply===line.length||game.isCheckmate())return complete(false)
+ state='reply';message('Correct · Opponent to move');controls()
+ timer=setTimeout(opponent,650)
+}
+function drop(to,dragged){
+ const choices=game.moves({square:selected,verbose:true}).filter(m=>m.to===to)
+ if(!choices.length){selected=null;draw();return}
+ if(choices.length===1)return attempt(choices[0],dragged)
+ promote(choices,m=>attempt(m,dragged))
+}
+board.onclick=e=>{
+ const sq=e.target.closest('[data-square]')?.dataset.square
+ if(state!=='turn'||!sq)return
+ if(game.get(sq)?.color===game.turn()){
+  selected=selected===sq?null:sq
+  draw()
+ }else if(selected)drop(sq,false)
+}
+installDrag(trainer,board,from=>{
+ if(state==='turn'&&from&&game.get(from)?.color===game.turn())return game.get(from)
+},d=>{selected=d.from;draw()},(d,to)=>{
+ if(state==='turn'&&selected===d.from)drop(to,true)
+})
+$('pHint').onclick=()=>{
+ stop();assist();selected=null;hint=Math.min(2,hint+1)
+ draw();controls()
+ const uci=line[ply]
+ message(hint===1?'Try the piece on '+uci.slice(0,2)+'. Tap Hint again for the move.':'Try '+new Chess(game.fen()).move(uci).san+'.')
+}
+$('pSolve').onclick=()=>{
+ stop();assist();state='solution';message('Playing the solution…');controls()
+ function step(){
+  move(line[ply]);controls()
+  if(ply===line.length)complete(true)
+  else timer=setTimeout(step,900)
+ }
+ step()
+}
+$('pRetry').onclick=()=>{
+ if(state!=='mistake')return start()
+ stop()
+ const old=pieces()
+ const wrong=game.undo()
+ ply--
+ last=game.history({verbose:true}).pop()
+ state='turn'
+ draw()
+ animateMove(board,old,wrong,true)
+ playMove(wrong)
+ message((black?'Black':'White')+' to move · Try a different move.')
+ controls()
+}
+$('pNext').onclick=()=>{
+ if(!progress.solved.includes(current[0]))progress.streak=0
+ progress.index=(progress.index+1)%rows.length
+ progress.assisted=false
+ skipSolved();save();start()
+}
+for(const b of trainer.querySelectorAll('[data-stage]'))b.onclick=()=>load(b.dataset.stage)
+$('pMenu').onclick=()=>$('brand').click()
+export function setupTrainer(enter,leave){
+ $('training').onclick=$('trainForm').onclick=()=>{
+  $('drawer').close()
+  if(trainer.open)return
+  if($('lab').open)$('lab').close()
+  enter()
+  trainer.showModal()
+  try{const last=localStorage.getItem('puzzleStage');if(stages.includes(last))stage=last}catch{}
+  load(stage)
+ }
+ for(const id of ['analysis','launch','match','openGame'])$(id).addEventListener('click',()=>{
+  if(trainer.open)trainer.close()
+ },true)
+ trainer.onclose=()=>{request++;stop();state='closed';leave()}
+}

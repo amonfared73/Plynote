@@ -1,0 +1,9 @@
+<resources>
+    <color name="evergreen">#10221F</color>
+    <style name="LaunchBase" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/launch</item>
+        <item name="android:statusBarColor">@color/evergreen</item>
+        <item name="android:navigationBarColor">@color/evergreen</item>
+    </style>
+    <style name="Launch" parent="LaunchBase"/>
+</resources>
