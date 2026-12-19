@@ -1,3 +1,4 @@
+import {puzzleReaction} from './rooky.js'
 import {Chess} from './chess.js'
 import {paint} from './board.js'
 import {installDrag} from './drag.js'
@@ -69,7 +70,10 @@ function opponent(){
  message((black?'Black':'White')+' to move'+(game.inCheck()?' · In check':''))
  controls()
 }
-function start(){
+let restarted=false
+function start(retry=false){
+ restarted=retry
+ puzzleReaction('think')
  stop()
  current=rows[progress.index]
  const [id,fen,moves,rating]=current
@@ -91,6 +95,7 @@ function skipSolved(){
  }
 }
 async function load(name){
+ puzzleReaction('think')
  stop()
  const id=++request
  stage=name
@@ -145,6 +150,8 @@ function complete(revealed){
   const title=document.createElement('span')
   title.className='praise'
   title.textContent=nextCheer()
+  const perfect=!progress.assisted&&!restarted
+  puzzleReaction(perfect?'win':'cool',perfect?title.textContent:'')
   const detail=[progress.assisted?'Solved with practice':'Solved',themes].filter(Boolean).join(' · ')
   $('pmsg').replaceChildren(title,document.createElement('br'),detail)
  }
@@ -172,6 +179,7 @@ function attempt(m,dragged){
  if(m.lan!==line[ply]&&!trial.isCheckmate()){
   assist()
   state='mistake'
+  puzzleReaction(hint||ply>1?'sad':'shock')
   move(m,dragged)
   const square=board.querySelector('[data-square="'+m.to+'"]')
   square.classList.add('mistake')
@@ -183,6 +191,7 @@ function attempt(m,dragged){
  }
  move(m,dragged)
  if(ply===line.length||game.isCheckmate())return complete(false)
+ puzzleReaction('cool')
  state='reply';message('Correct · Opponent to move');controls()
  timer=setTimeout(opponent,650)
 }
@@ -206,12 +215,14 @@ installDrag(trainer,board,from=>{
  if(state==='turn'&&selected===d.from)drop(to,true)
 })
 $('pHint').onclick=()=>{
+ puzzleReaction('think')
  stop();assist();selected=null;hint=Math.min(2,hint+1)
  draw();controls()
  const uci=line[ply]
  message(hint===1?'Try the piece on '+uci.slice(0,2)+'. Tap Hint again for the move.':'Try '+new Chess(game.fen()).move(uci).san+'.')
 }
 $('pSolve').onclick=()=>{
+ puzzleReaction('think')
  stop();assist();state='solution';message('Playing the solution…');controls()
  function step(){
   move(line[ply]);controls()
@@ -221,7 +232,8 @@ $('pSolve').onclick=()=>{
  step()
 }
 $('pRetry').onclick=()=>{
- if(state!=='mistake')return start()
+ if(state!=='mistake')return start(true)
+ puzzleReaction('think')
  stop()
  const old=pieces()
  const wrong=game.undo()
@@ -255,5 +267,5 @@ export function setupTrainer(enter,leave){
  for(const id of ['analysis','launch','match','openGame'])$(id).addEventListener('click',()=>{
   if(trainer.open)trainer.close()
  },true)
- trainer.onclose=()=>{request++;stop();state='closed';leave()}
+ trainer.onclose=()=>{puzzleReaction(null);request++;stop();state='closed';leave()}
 }

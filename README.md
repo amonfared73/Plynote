@@ -1,6 +1,6 @@
-# Plynote 1.30
+# Plynote 1.31
 
-**[Download Plynote v1.30 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.30.apk)** · 8.2 MB · Android 8+
+**[Download Plynote v1.31 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.31.apk)** · 8.2 MB · Android 8+
 
 Personal Android 8+ test build. Use a current Android System WebView. Paste a finished standard chess game URL such as https://www.chess.com/game/live/123 or use Share > Plynote. Direct lookup depends on an unofficial Chess.com callback. If unavailable, enter either player and the ending month in UTC to search the public archive. Alternatively paste a standard PGN offline. No login required. Only public lookups go to Chess.com. The app keeps the current game in memory.
 Scores are in pawns from White's perspective. M indicates forced mate. Analysis starts at the selected position then scans remaining positions. Each position is evaluated separately, so repetition history is omitted.
@@ -37,3 +37,5 @@ An off-line move remains on its red destination square until Retry undoes just t
 In Game Analysis, select a move and tap Rooky to see more detail. Show sequence walks through the engine line. Disable commentary under Preferences. Listen offline uses an installed English Android TTS voice. The coach uses local chess rules and Stockfish lines, with no external model or account. A continuation is one possible line, not necessarily forced.
 
 Enable Rooky voice under Preferences to read each reviewed move aloud. This opt-in setting is separate from move sounds. Pitch and rate depend on the offline Android English voice installed.
+
+In Puzzle Trainer, Rooky reacts to your moves. Enable Rooky Coach and Rooky voice to hear a celebration after a solve without hints, mistakes or retries.

@@ -231,6 +231,13 @@ header small{letter-spacing:0;font-weight:500}
 #stages button[aria-pressed=true]{background:#98e9bb;color:#13342e}
 #trainer #pboard{width:min(100%,calc(100vh - 324px));margin:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #pboard i{cursor:pointer}
+#pFeedback{display:flex;align-items:center;gap:8px}
+#pRooky{flex:none;width:50px}
+#pRooky svg{display:block;width:100%;height:50px}
+#pRooky[hidden]{display:none}
+#pFeedback #pmsg{display:flex;flex-direction:column;justify-content:center;min-width:0}
+#pFeedback #pmsg br{display:none}
+#pFeedback .praise{font-size:1.12em}
 #pmsg{display:block;min-height:60px;font-size:15px;line-height:20px}
 #pmsg .praise{color:#acf0bd}.light #pmsg .praise{color:#126542}
 #pDetails{min-width:0}
@@ -330,7 +337,7 @@ header small{letter-spacing:0;font-weight:500}
 <button id="theme" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3A9 9 0 1 0 20 14Z"/></svg>Dark mode<span></span></button>
 <small>App information</small>
 <button id="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11V16M12 7V7.5"/></svg>About Plynote<span>›</span></button>
-<p>Version 1.30 · Stockfish 17.1 Lite</p>
+<p>Version 1.31 · Stockfish 17.1 Lite</p>
 </dialog>
 
 <dialog id="form"><section>Chess.com link or PGN<button id="closeForm">Close</button></section>
@@ -357,7 +364,7 @@ header small{letter-spacing:0;font-weight:500}
 <div id="pboard"></div>
 <div id="pDetails">
 <section><small id="pMeta"></small><small>Lichess · CC0</small></section>
-<strong id="pmsg" role="status"></strong>
+<div id="pFeedback"><div id="pRooky" aria-hidden="true"></div><strong id="pmsg" role="status"></strong></div>
 <div id="pActions">
 <div id="pLine"></div>
 <div id="pButtons"><button id="pHint">Hint</button><button id="pRetry">Retry</button><button id="pSolve">Solution</button><button id="pNext" class="primary">Skip</button></div>

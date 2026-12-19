@@ -18,9 +18,24 @@ avatar.innerHTML=`<svg viewBox="-5 -9 100 110" aria-hidden="true">
  </g>
  <path id="smirk" fill="#031e17" stroke="#031e17" stroke-width="2" stroke-linecap="round"/>
 </g></g></g></svg>Rooky`
-const mouths={cool:'M39 66Q52 70 61 61Q54 73 39 66',think:'M43 69Q48 63 55 67',shock:'M47 64a4 5 0 1 0 8 0a4 5 0 1 0 -8 0',win:'M35 62Q48 67 61 60Q53 84 35 62'}
+const mouths={sad:'M32 71Q45 50 61 71Q45 61 32 71',cool:'M39 66Q52 70 61 61Q54 73 39 66',think:'M43 69Q48 63 55 67',shock:'M47 64a4 5 0 1 0 8 0a4 5 0 1 0 -8 0',win:'M35 62Q48 67 61 60Q53 84 35 62'}
+const face=avatar.querySelector('svg'),puzzleAvatar=$('pRooky')
+export function puzzleReaction(mood,cheer=''){
+ silence()
+ if(!mood){
+  avatar.prepend(face)
+  react(model?.mood||'cool',false)
+  return
+ }
+ if(face.parentNode!==puzzleAvatar)puzzleAvatar.append(face)
+ puzzleAvatar.dataset.mood=mood
+ react(mood,true)
+ if(cheer&&enabled&&voice&&!document.hidden&&!$('drawer').open)
+  read(cheer,'win',170)
+}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const reactions={
+ sad:['scaleY(.9) rotate(-5deg)','scaleY(.94) rotate(3deg)'],
  cool:['scaleY(.91)','scaleY(1.025)'],
  think:['rotate(-6deg)','rotate(-4deg)','rotate(2deg)'],
  shock:['translateY(-3px) rotate(6deg)','rotate(-4deg)','rotate(2deg)'],
@@ -37,7 +52,7 @@ function react(mood,play){
  $('smirk').setAttribute('d',mouths[mood])
  $('pose').setAttribute('transform','rotate('+(mood==='think'?-10:mood==='shock'?6:-5)+' 45 50)')
  if(!play||!enabled||reduced.matches||document.hidden)return
- const duration={cool:380,think:770,win:720,shock:490}[mood]
+ const duration={sad:680,cool:380,think:770,win:720,shock:490}[mood]
  function motion(id,frames,delay=0){
   active.push($(id).animate({transform:['none',...frames,'none']},
    {duration,delay,easing:'ease-in-out'}))
@@ -61,11 +76,12 @@ function silence(){
  clearTimeout(waiting);clearTimeout(watchdog)
  if(activeVoice)window.Phone?.stopVoice?.()
  activeVoice=0
- avatar.classList.remove('talking')
+ face.classList.remove('talking')
 }
 function voiceError(){
  const message=window.Phone?.speak?'Install an offline English voice in Android speech settings.':'Offline speech is available in the Android app.'
- if(dialog.open)$('voiceNote').textContent=message
+ if($('trainer').open)$('pmsg').append(document.createTextNode(' '+message))
+ else if(dialog.open)$('voiceNote').textContent=message
  else{
   $('speechNotice').textContent=message
   setTimeout(()=>$('speechNotice').textContent='',5000)
@@ -73,7 +89,7 @@ function voiceError(){
 }
 window.rookySpeech=(id,state)=>{
  if(id!==activeVoice)return
- if(state==='start'){avatar.classList.add('talking');return}
+ if(state==='start'){face.classList.add('talking');return}
  activeVoice=0
  silence()
  if(state==='error')voiceError()
@@ -101,13 +117,14 @@ $('drawer').addEventListener('close',()=>{
 switchVoice.addEventListener('click',()=>{switchVoice.dataset.preview='yes'})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
 new MutationObserver(()=>{
- if(document.querySelector('dialog[open]'))silence()
+ if(document.querySelector('dialog[open]:not(#trainer)'))silence()
 }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']})
 function toggle(){
  syncVoice()
  $('feedback').classList.toggle('coaching',enabled)
  $('coachSwitch').setAttribute('aria-pressed',String(enabled))
  avatar.hidden=!enabled
+ puzzleAvatar.hidden=!enabled
 }
 toggle()
 react('cool',false)
