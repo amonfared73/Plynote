@@ -90,5 +90,65 @@ public class Main extends android.app.Activity {
    if(!"true".equals(result))super.onBackPressed();
   });
  }
- protected void onDestroy(){web.destroy();super.onDestroy();}
+ private android.speech.tts.TextToSpeech speech;
+ private boolean ready;
+ private String pending,mood;
+ private int utterance;
+ private void notifySpeech(String id,String state){
+  web.post(()->{
+   if(!isDestroyed()&&Integer.toString(utterance).equals(id))
+    web.evaluateJavascript("window.rookySpeech("+utterance+",'"+state+"')",null);
+  });
+ }
+ private void unavailable(){
+  pending=null;
+  notifySpeech(Integer.toString(utterance),"error");
+ }
+ private void readPending(){
+  if(pending==null)return;
+  String text=pending;
+  pending=null;
+  float pitch=.96f,rate=.97f;
+  switch(mood){
+   case "think":pitch=.93f;rate=.89f;break;
+   case "shock":pitch=1.09f;rate=1.03f;break;
+   case "win":pitch=1.06f;rate=1.06f;break;
+  }
+  speech.setPitch(pitch);
+  speech.setSpeechRate(rate);
+  if(speech.speak(text,android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,Integer.toString(utterance))<0)unavailable();
+ }
+ @JavascriptInterface public void speak(String text,String emotion,int id){
+  runOnUiThread(()->{
+   if(isDestroyed())return;
+   utterance=id;mood=emotion;
+   if(!hasWindowFocus()){notifySpeech(Integer.toString(id),"done");return;}
+   pending=text;
+   if(ready){readPending();return;}
+   if(speech!=null)return;
+   speech=new android.speech.tts.TextToSpeech(this,status->web.post(()->{
+    if(isDestroyed())return;
+    if(status==0&&speech.getVoices()!=null){
+     for(android.speech.tts.Voice v:speech.getVoices()){
+      if("en".equals(v.getLocale().getLanguage())&&!v.isNetworkConnectionRequired()
+        &&!v.getFeatures().contains("notInstalled")&&speech.setVoice(v)==0){
+       speech.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener(){
+        public void onStart(String id){notifySpeech(id,"start");}
+        public void onDone(String id){notifySpeech(id,"done");}
+        public void onError(String id){notifySpeech(id,"error");}
+        public void onStop(String id,boolean interrupted){notifySpeech(id,"done");}
+       });
+       ready=true;readPending();return;
+      }
+     }
+    }
+    speech.shutdown();speech=null;unavailable();
+   }));
+  });
+ }
+ @JavascriptInterface public void stopVoice(){
+  runOnUiThread(()->{pending=null;utterance=0;if(ready)speech.stop();});
+ }
+ protected void onPause(){stopVoice();super.onPause();}
+ protected void onDestroy(){if(speech!=null)speech.shutdown();web.destroy();super.onDestroy();}
 }

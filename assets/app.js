@@ -1,3 +1,4 @@
+import {setupCoach,narrate,speaking} from './rooky.js'
 import {busy} from './activity.js'
 import {setupTrainer} from './trainer.js'
 import {balance} from './evaluation.js'
@@ -75,8 +76,10 @@ function pause(){
  timer=null
  if(saved)report()
 }
-function run(delay=1250){
- timer=setTimeout(()=>{
+setupCoach(pause)
+function run(delay=3000){
+ timer=setTimeout(function advance(){
+  if(speaking()){timer=setTimeout(advance,150);return}
   timer=null
   show(index+1,true)
   if(saved&&index<positions.length-1)run()
@@ -116,13 +119,14 @@ $('sequence').onclick=()=>{
  index=0
  makeCards()
  show(0)
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)run(600)
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)run(1300)
 }
 function sequenceReport(){
  const p=positions[index],next=positions[index+1]
  $('grade').style.color='#acf0bd'
  $('grade').textContent='Stockfish sequence · '+(p.san||'Start')
  $('why').textContent=(saved.played?'Played '+saved.played+' · ':'')+'Stockfish chose '+saved.root.bestSan+'. '+(p.san?.endsWith('#')?'Checkmate.':next?'Next: '+next.san:'End of line.')
+ narrate(p,positions[index-1],true,next,$('why').textContent)
  $('play').textContent=timer?'Pause':next?'Play':'Replay'
  $('line').textContent='Starting evaluation · '+saved.root.score+'  |  '+index+' of '+(positions.length-1)
  $('progress').textContent='Sequence'
@@ -182,6 +186,7 @@ function report(){
  $('grade').style.color=r?.color||''
  $('why').textContent=!index?'Blue shows the move played, green the alternative and red a tactical reply.':r?.reason||''
 
+ narrate(current,before,false,null,$('why').textContent)
  const p=positions[index]
  balance(p.fen,reverse,p)
  $('line').textContent=p.line||(failed?'Engine failed. Update Android System WebView.':'Analyzing…')

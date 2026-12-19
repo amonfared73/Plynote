@@ -25,7 +25,7 @@ drawer.onclick=e=>{
  if(e.target===drawer&&e.clientX>=drawer.getBoundingClientRect().right)drawer.close()
 }
 window.closePlynoteDialog=()=>{
- for(const id of ['about','drawer','form','promotion','trainer','options','lab']){
+ for(const id of ['coachDialog','about','drawer','form','promotion','trainer','options','lab']){
   const dialog=document.getElementById(id)
   if(dialog?.open){dialog.close();return true}
  }

@@ -1,4 +1,4 @@
-# Plynote 1.26
+# Plynote 1.29
 Personal Android 8+ test build. Use a current Android System WebView. Paste a finished standard chess game URL such as https://www.chess.com/game/live/123 or use Share > Plynote. Direct lookup depends on an unofficial Chess.com callback. If unavailable, enter either player and the ending month in UTC to search the public archive. Alternatively paste a standard PGN offline. No login required. Only public lookups go to Chess.com. The app keeps the current game in memory.
 Scores are in pawns from White's perspective. M indicates forced mate. Analysis starts at the selected position then scans remaining positions. Each position is evaluated separately, so repetition history is omitted.
  
@@ -29,3 +29,8 @@ Progress and unassisted streaks are saved per stage on this device. A mistake, h
 
 To rebuild the bank, stream the decompressed CSV into python scripts/puzzles.py and run node scripts/check-puzzles.mjs with Node 24. Upstream ratings and positions change over time. The three JSON files contain puzzle ID, initial FEN, moves, rating and themes.
 An off-line move remains on its red destination square until Retry undoes just that move. Earlier correct moves are preserved.
+
+## Rooky Coach
+In Game Analysis, select a move and tap Rooky to see more detail. Show sequence walks through the engine line. Disable commentary under Preferences. Listen offline uses an installed English Android TTS voice. The coach uses local chess rules and Stockfish lines, with no external model or account. A continuation is one possible line, not necessarily forced.
+
+Enable Rooky voice under Preferences to read each reviewed move aloud. This opt-in setting is separate from move sounds. Pitch and rate depend on the offline Android English voice installed.
