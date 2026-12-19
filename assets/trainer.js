@@ -114,6 +114,22 @@ function assist(){
  progress.streak=0
  save()
 }
+const cheers=[
+ 'Congratulations!', 'Great job!', 'Well done!', 'Nicely played!',
+ 'Sharp thinking!', 'You nailed it!', 'Good job!', 'Beautiful work!',
+ 'Puzzle cracked!', 'Excellent!', 'Way to go!', 'You got it!'
+]
+let cheerIndex=Math.floor(Math.random()*cheers.length)
+try{
+ const saved=Number(localStorage.getItem('nextCheer')??NaN)
+ if(Number.isInteger(saved)&&cheers[saved])cheerIndex=saved
+}catch{}
+function nextCheer(){
+ const text=cheers[cheerIndex]
+ cheerIndex=(cheerIndex+1)%cheers.length
+ try{localStorage.setItem('nextCheer',String(cheerIndex))}catch{}
+ return text
+}
 function complete(revealed){
  state='done'
  const id=current[0]
@@ -123,7 +139,15 @@ function complete(revealed){
  }
  save()
  const tags=current[4].split(' ').filter(t=>!['short','long','veryLong','oneMove'].includes(t)).slice(0,3)
- message((revealed?'Solution':progress.assisted?'Solved with practice':'Solved!')+' · '+tags.join(', ').replace(/([a-z])([A-Z0-9])/g,'$1 $2').toLowerCase())
+ const themes=tags.join(', ').replace(/([a-z])([A-Z0-9])/g,'$1 $2').toLowerCase()
+ if(revealed)message(['Solution',themes].filter(Boolean).join(' · '))
+ else{
+  const title=document.createElement('span')
+  title.className='praise'
+  title.textContent=nextCheer()
+  const detail=[progress.assisted?'Solved with practice':'Solved',themes].filter(Boolean).join(' · ')
+  $('pmsg').replaceChildren(title,document.createElement('br'),detail)
+ }
  controls()
 }
 function explain(trial,san){
