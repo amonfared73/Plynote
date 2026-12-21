@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.plynote.review" android:versionCode="33" android:versionName="1.32">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.plynote.review" android:versionCode="34" android:versionName="1.33">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
 <uses-permission android:name="android.permission.INTERNET"/>
 <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>

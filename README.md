@@ -1,6 +1,6 @@
-# Plynote 1.32
+# Plynote 1.33
 
-**[Download Plynote v1.32 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.32.apk)** · 8.2 MB · Android 8+
+**[Download Plynote v1.33 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.33.apk)** · 8.2 MB · Android 8+
 
 Personal Android 8+ test build. Use a current Android System WebView. Paste a finished standard chess game URL such as https://www.chess.com/game/live/123 or use Share > Plynote. Direct lookup depends on an unofficial Chess.com callback. If unavailable, enter either player and the ending month in UTC to search the public archive. Alternatively paste a standard PGN offline. No login required. Only public lookups go to Chess.com. The app keeps the current game in memory.
 Scores are in pawns from White's perspective. M indicates forced mate. Analysis starts at the selected position then scans remaining positions. Each position is evaluated separately, so repetition history is omitted.

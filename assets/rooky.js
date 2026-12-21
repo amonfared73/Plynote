@@ -52,7 +52,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const specs=$('specs'),shades=$('sunglasses')
 let worn
 function changeGlasses(){
- const next=document.documentElement.classList.contains('light')?specs:shades
+ const next=document.documentElement.classList.contains('light')?shades:specs
  if(next===worn)return
  const old=worn
  worn=next
