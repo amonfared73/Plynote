@@ -22,7 +22,7 @@ document.getElementById('brand').onclick=()=>{
 }
 document.getElementById('dismiss').onclick=()=>drawer.close()
 drawer.onclick=e=>{
- if(e.target===drawer&&e.clientX>=drawer.getBoundingClientRect().right)drawer.close()
+ if(e.target===drawer&&(root.dir==="rtl"?e.clientX<drawer.getBoundingClientRect().left:e.clientX>=drawer.getBoundingClientRect().right))drawer.close()
 }
 window.closePlynoteDialog=()=>{
  for(const id of ['coachDialog','about','drawer','form','promotion','trainer','options','lab']){

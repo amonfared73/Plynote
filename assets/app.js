@@ -1,3 +1,4 @@
+import "./language.js"
 import {setupCoach,narrate,speaking} from './rooky.js'
 import {busy} from './activity.js'
 import {setupTrainer} from './trainer.js'

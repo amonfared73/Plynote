@@ -92,7 +92,7 @@ public class Main extends android.app.Activity {
  }
  private android.speech.tts.TextToSpeech speech;
  private boolean ready;
- private String pending,mood;
+ private String pending,mood,language="en";
  private int utterance;
  private void notifySpeech(String id,String state){
   web.post(()->{
@@ -118,11 +118,15 @@ public class Main extends android.app.Activity {
   speech.setSpeechRate(rate);
   if(speech.speak(text,android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,Integer.toString(utterance))<0)unavailable();
  }
- @JavascriptInterface public void speak(String text,String emotion,int id){
+ @JavascriptInterface public void speak(String text,String emotion,int id,String lang){
   runOnUiThread(()->{
    if(isDestroyed())return;
    utterance=id;mood=emotion;
    if(!hasWindowFocus()){notifySpeech(Integer.toString(id),"done");return;}
+   if(!language.equals(lang)){
+    language=lang;
+    if(ready){speech.shutdown();speech=null;ready=false;}
+   }
    pending=text;
    if(ready){readPending();return;}
    if(speech!=null)return;
@@ -130,7 +134,7 @@ public class Main extends android.app.Activity {
     if(isDestroyed())return;
     if(status==0&&speech.getVoices()!=null){
      for(android.speech.tts.Voice v:speech.getVoices()){
-      if("en".equals(v.getLocale().getLanguage())&&!v.isNetworkConnectionRequired()
+      if(language.equals(v.getLocale().getLanguage())&&!v.isNetworkConnectionRequired()
         &&!v.getFeatures().contains("notInstalled")&&speech.setVoice(v)==0){
        speech.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener(){
         public void onStart(String id){notifySpeech(id,"start");}

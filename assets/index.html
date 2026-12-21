@@ -1,5 +1,5 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<script>try{document.documentElement.classList.toggle('light',localStorage.getItem('theme')==='light')}catch{}</script>
+<script>try{if(localStorage.getItem('language')==='fa'){document.documentElement.lang='fa';document.documentElement.dir='rtl'}document.documentElement.classList.toggle('light',localStorage.getItem('theme')==='light')}catch{}</script>
 <style>
 @font-face{font-family:pieces;src:url(DejaVuSans.ttf)}
 *{box-sizing:border-box}body{background:#101a19;color:#f5f4e9;font:15px system-ui;margin:0 auto;padding:16px;max-width:560px}
@@ -321,6 +321,32 @@ header small{letter-spacing:0;font-weight:500}
  .talking #smirk{animation:rookyTalk .51s ease-in-out infinite}
  @keyframes rookyTalk{0%,55%,100%{transform:scale(1,.55)}27%{transform:scale(.8,1.55)}78%{transform:scale(.95,1.2)}}
 }
+html[dir=rtl] #drawer{inset:0 0 0 auto;border-radius:22px 0 0 22px}
+html[dir=rtl] #drawer[open]{animation-name:slideRTL}
+@keyframes slideRTL{from{transform:translateX(100%)}to{transform:translateX(0)}}
+html[dir=rtl] :is(#drawer span,#drawer button[aria-current=true]:after,#toggle){margin-right:auto;margin-left:0}
+html[dir=rtl] #drawer [aria-pressed] span{direction:ltr}
+html[dir=rtl] #drawer #info span{transform:scaleX(-1)}
+html[dir=rtl] :is(#boardPair,#pboard,#board,nav,#moves,#count,#pLine,#ranking,#palette,#legal,#score,textarea,#player,#month){direction:ltr}
+html[dir=rtl] :is(#sampleStart,#grade,#line,#message,#names,#pmsg,#labStatus,#why){text-align:right}
+html[dir=rtl] :is(#brand,#rooky){letter-spacing:normal}
+html[dir=rtl] #feedback small{line-height:18px}
+html[dir=rtl] :is(#lab button,#lab select,#trainer button){font-family:system-ui;white-space:nowrap}
+html[dir=rtl] #pButtons #pRetry{flex:1.55}
+html[dir=rtl] #trainer #pMenu{padding-inline-start:0}
+html[dir=rtl] #pButtons button{padding-inline:3px}
+html[dir=rtl] #legal{text-align:left}
+#drawer #language{justify-content:space-between}
+#drawer>button{height:clamp(34px,5.55vh,49px);margin:3px 0}
+#drawer small{margin:7px 4px 4px}
+#drawer p{margin:7px 4px}
+@media(max-height:680px){#drawer{padding:8px 14px}#drawer>button,#drawer #openGame{height:clamp(30px,5.6vh,38px)}#drawer small{margin:3px}}
+@media(max-width:370px){html[dir=rtl] :is(#lab button,#trainer button){font-size:11px;padding-inline:4px}}
+html[dir=rtl] #guide{margin-top:5px;font-size:12px;line-height:16px}
+html[dir=rtl] #panel section{gap:4px}
+html[dir=rtl] #grade b{unicode-bidi:isolate}
+html[dir=rtl] #promoSide{unicode-bidi:plaintext}
+@media(max-height:670px){html[dir=rtl] #labStatus{padding:7px}}
 </style>
 <header><button id="brand" aria-haspopup="dialog" aria-controls="drawer" aria-label="Plynote menu"><b>♜</b> Plynote <svg viewBox="0 0 20 20"><path d="M3 6H17M3 10H17M3 14H17"/></svg></button><button id="pastePGN">Paste PGN</button></header>
 <dialog id="drawer" aria-labelledby="menuTitle">
@@ -331,13 +357,14 @@ header small{letter-spacing:0;font-weight:500}
 <button id="launch"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 12H21M12 3V21"/></svg>Position Lab</button>
 <button id="training"><svg viewBox="0 0 24 24"><path d="M3 5H9C8 0 16 0 15 5H21V11C16 9 16 17 21 15V21H3V15C8 17 8 9 3 11Z"/></svg>Puzzle Trainer</button><button id="openGame">Import game</button>
 <small>Preferences</small>
+<button id="language">Language · فارسی</button>
 <button id="coachSwitch" aria-pressed="true">♜　Rooky Coach<span></span></button>
 <button id="voiceSwitch" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>Rooky voice<span></span></button>
 <button id="sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="waves" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/><path class="mute" d="M16 10L21 15M21 10L16 15"/></svg>Move sounds<span></span></button>
 <button id="theme" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3A9 9 0 1 0 20 14Z"/></svg>Dark mode<span></span></button>
 <small>App information</small>
 <button id="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11V16M12 7V7.5"/></svg>About Plynote<span>›</span></button>
-<p>Version 1.33 · Stockfish 17.1 Lite</p>
+<p>Version 1.34 · Stockfish 17.1 Lite</p>
 </dialog>
 
 <dialog id="form"><section>Chess.com link or PGN<button id="closeForm">Close</button></section>

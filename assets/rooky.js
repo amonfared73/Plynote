@@ -1,3 +1,4 @@
+import {speakFa} from "./fa.js"
 import {coach,spoken} from './coach.js'
 const $=id=>document.getElementById(id)
 const dialog=$('coachDialog'),avatar=$('rooky')
@@ -142,7 +143,8 @@ function read(text,mood,delay=0){
   if(document.hidden)return silence()
   if(!window.Phone?.speak){silence();voiceError();return}
   watchdog=setTimeout(silence,delay?16000:90000)
-  Phone.speak(spoken(text),mood,id)
+  const lang=document.documentElement.lang
+  Phone.speak(lang==='fa'?speakFa(text):spoken(text),mood,id,lang)
  },delay)
 }
 switchVoice.onclick=()=>{

@@ -1,6 +1,6 @@
-# Plynote 1.33
+# Plynote 1.34
 
-**[Download Plynote v1.33 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.33.apk)** · 8.2 MB · Android 8+
+**[Download Plynote v1.34 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.34.apk)** · 8.2 MB · Android 8+
 
 Personal Android 8+ test build. Use a current Android System WebView. Paste a finished standard chess game URL such as https://www.chess.com/game/live/123 or use Share > Plynote. Direct lookup depends on an unofficial Chess.com callback. If unavailable, enter either player and the ending month in UTC to search the public archive. Alternatively paste a standard PGN offline. No login required. Only public lookups go to Chess.com. The app keeps the current game in memory.
 Scores are in pawns from White's perspective. M indicates forced mate. Analysis starts at the selected position then scans remaining positions. Each position is evaluated separately, so repetition history is omitted.
@@ -39,3 +39,8 @@ In Game Analysis, select a move and tap Rooky to see more detail. Show sequence 
 Enable Rooky voice under Preferences to read each reviewed move aloud. This opt-in setting is separate from move sounds. Pitch and rate depend on the offline Android English voice installed.
 
 In Puzzle Trainer, Rooky reacts to your moves. Enable Rooky Coach and Rooky voice to hear a celebration after a solve without hints, mistakes or retries.
+
+## Language
+Use **Language · فارسی** in the sidebar to switch between English and Persian without leaving a game. The choice is saved on the device. Rooky uses an installed offline voice matching the selected language. PGN, FEN, coordinates, opening names and original license texts retain their source format.
+
+برای فارسی‌کردن برنامه، منوی پلای‌نوت را باز کنید و «Language · فارسی» را بزنید. برای شنیدن صدای روکی، یک صدای آفلاین فارسی در تنظیمات گفتار اندروید نصب کنید.
