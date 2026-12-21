@@ -10,11 +10,25 @@ avatar.innerHTML=`<svg viewBox="-5 -9 100 110" aria-hidden="true">
  <path fill="url(#enamel)" stroke="#82f7be" stroke-width="1.5" d="M12 9Q12 6 28 6V18H37V5H54V18H63V6Q78 6 78 9V30L68 38Q62 65 74 77L78 86Q46 96 12 86L16 77Q28 65 22 38L12 30Z"/>
  <path d="M13 30Q45 26 77 30M16 78Q45 86 74 78" stroke="#014532" stroke-width="4" fill="none"/>
  <path fill="url(#enamel)" stroke="#84eeb3" d="M12 84Q45 93 78 84L83 91Q45 101 7 91Z"/>
+ <g id="eyes" fill="#fcfffa">
+  <ellipse cx="28" cy="45" rx="9" ry="10"/><ellipse cx="62" cy="45" rx="9" ry="10"/>
+  <g fill="#092b24"><ellipse cx="30" cy="46" rx="5" ry="7"/><ellipse cx="64" cy="46" rx="5" ry="7"/></g>
+  <circle cx="32" cy="43" r="2"/><circle cx="66" cy="43" r="2"/>
+ </g>
  <g id="glasses">
+ <g id="specs" stroke="#142925" stroke-width="3.5" fill="none">
+  <path d="M7 41L14 42M41 44Q45 40 49 44M76 42L83 41"/>
+  <g fill="#ddffff" fill-opacity=".12">
+   <circle cx="27" cy="45" r="14"/><circle cx="63" cy="45" r="14"/>
+  </g>
+  <path d="M17 42Q18 36 24 35M53 42Q54 36 60 35" stroke="white" stroke-opacity=".8" stroke-linecap="round" stroke-width="2"/>
+ </g>
+ <g id="sunglasses">
  <path d="M39 42Q45 38 51 42" stroke="#ffcd69" stroke-width="5"/>
  <path fill="url(#shades)" stroke="#0a0c0b" stroke-width="3" d="M10 37Q24 33 41 37Q42 55 31 56Q14 59 10 37ZM49 37Q64 33 80 37Q76 59 59 56Q48 55 49 37Z"/>
  <path d="M14 39h4M72 39h4" stroke="#ffda86" stroke-width="2.5"/>
  <path id="glint" fill="#fffde1" d="M69 30L71 39 80 41 71 43 69 52 67 43 58 41 67 39Z"/>
+ </g>
  </g>
  <path id="smirk" fill="#031e17" stroke="#031e17" stroke-width="2" stroke-linecap="round"/>
 </g></g></g></svg>Rooky`
@@ -34,6 +48,33 @@ export function puzzleReaction(mood,cheer=''){
   read(cheer,'win',170)
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+// Wait until the drawer is gone so the change is visible, even on narrow screens.
+const specs=$('specs'),shades=$('sunglasses')
+let worn
+function changeGlasses(){
+ const next=document.documentElement.classList.contains('light')?specs:shades
+ if(next===worn)return
+ const old=worn
+ worn=next
+ for(const pair of [specs,shades]){
+  pair.getAnimations().forEach(a=>a.cancel())
+  pair.style.opacity=pair===next?'1':'0'
+ }
+ if(!old||reduced.matches||!face.getClientRects().length)return
+ old.animate([
+  {opacity:1,transform:'none'},
+  {opacity:1,transform:'translateY(3px) rotate(4deg)'},
+  {opacity:0,transform:'translateY(-21px) rotate(-12deg)'}
+ ],{delay:160,duration:320,fill:'backwards',easing:'ease-in'})
+ next.animate([
+  {opacity:0,transform:'translateY(-21px) rotate(10deg)'},
+  {opacity:1,transform:'translateY(4px) rotate(-3deg)',offset:.7},
+  {opacity:1,transform:'none'}
+ ],{delay:440,duration:400,fill:'backwards',easing:'ease-out'})
+}
+changeGlasses()
+$('drawer').addEventListener('close',changeGlasses)
+reduced.addListener(()=>[specs,shades].forEach(pair=>pair.getAnimations().forEach(a=>a.cancel())))
 const reactions={
  sad:['scaleY(.9) rotate(-5deg)','scaleY(.94) rotate(3deg)'],
  cool:['scaleY(.91)','scaleY(1.025)'],
