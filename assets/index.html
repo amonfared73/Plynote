@@ -347,6 +347,12 @@ html[dir=rtl] #panel section{gap:4px}
 html[dir=rtl] #grade b{unicode-bidi:isolate}
 html[dir=rtl] #promoSide{unicode-bidi:plaintext}
 @media(max-height:670px){html[dir=rtl] #labStatus{padding:7px}}
+#practiceOptions{width:min(92%,360px)}
+#practiceOptions>div{display:flex;gap:8px}
+#pLevel{width:100%;accent-color:#58bf89}
+#pButtons #pContinue{flex:2.6;background:#214635;color:#b1f5cb;white-space:normal;font-size:13px;padding:5px 2px;min-height:42px}
+#pButtons [hidden]{display:none}
+@media(max-height:400px){#practiceOptions section,#pSide{margin:4px 0}}
 </style>
 <header><button id="brand" aria-haspopup="dialog" aria-controls="drawer" aria-label="Plynote menu"><b>♜</b> Plynote <svg viewBox="0 0 20 20"><path d="M3 6H17M3 10H17M3 14H17"/></svg></button><button id="pastePGN">Paste PGN</button></header>
 <dialog id="drawer" aria-labelledby="menuTitle">
@@ -364,7 +370,7 @@ html[dir=rtl] #promoSide{unicode-bidi:plaintext}
 <button id="theme" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3A9 9 0 1 0 20 14Z"/></svg>Dark mode<span></span></button>
 <small>App information</small>
 <button id="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11V16M12 7V7.5"/></svg>About Plynote<span>›</span></button>
-<p>Version 1.34 · Stockfish 17.1 Lite</p>
+<p>Version 1.35 · Stockfish 17.1 Lite</p>
 </dialog>
 
 <dialog id="form"><section>Chess.com link or PGN<button id="closeForm">Close</button></section>
@@ -385,6 +391,14 @@ html[dir=rtl] #promoSide{unicode-bidi:plaintext}
 <dialog id="about"><section>About Plynote<button id="closeAbout">Close</button></section>Scores favor White when positive. Best lines use depth 12. <details><summary>How moves are rated</summary>◆ Book follows a Lichess opening line (CC0). !! Brilliant flags a top move offering material. ★ Best matches Stockfish. ! Excellent and ✓ Good preserve most of the evaluation. ?! Inaccuracy, ? Mistake and ?? Blunder indicate increasing losses. Ratings are estimates.</details>
 <details><summary>About & licenses</summary>Plynote · GPLv3 · Stockfish.js 17.1 by Chess.com and Stockfish contributors · chess.js · DejaVu Sans
 <pre style="white-space:pre-wrap" id="legal"></pre></details></dialog>
+<dialog id="practiceOptions" aria-labelledby="pHeading">
+<strong id="pHeading">Continue vs Stockfish</strong>
+<p id="pSide"></p>
+<section><label for="pLevel">Difficulty</label><b id="pLevelLabel"></b></section>
+<input id="pLevel" type="range" min="1" max="10" step="1" value="5">
+<section><small>1 · Easy</small><small>10 · Hard</small></section>
+<div><button id="pCancel">Cancel</button><button id="pStart" class="primary">Start game</button></div>
+</dialog>
 <dialog id="trainer" aria-label="Puzzle Trainer">
 <div id="pTop"><button id="pMenu">☰ Plynote</button><strong>Puzzle Trainer</strong></div>
 <div id="stages"><button data-stage="easy">Easy</button><button data-stage="medium">Medium</button><button data-stage="hard">Hard</button></div>
@@ -394,7 +408,7 @@ html[dir=rtl] #promoSide{unicode-bidi:plaintext}
 <div id="pFeedback"><div id="pRooky" aria-hidden="true"></div><strong id="pmsg" role="status"></strong></div>
 <div id="pActions">
 <div id="pLine"></div>
-<div id="pButtons"><button id="pHint">Hint</button><button id="pRetry">Retry</button><button id="pSolve">Solution</button><button id="pNext" class="primary">Skip</button></div>
+<div id="pButtons"><button id="pHint">Hint</button><button id="pRetry">Retry</button><button id="pSolve">Solution</button><button id="pContinue" hidden>Continue vs Stockfish</button><button id="pNext" class="primary">Skip</button></div>
 <section><small id="pCount"></small><small id="pStreak"></small></section>
 </div>
 </div>

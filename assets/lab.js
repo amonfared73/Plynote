@@ -1,3 +1,4 @@
+import {skill,searchLimit} from './strength.js'
 import {promote} from './promotion.js'
 import {busy} from './activity.js'
 import {balance} from './evaluation.js'
@@ -450,8 +451,7 @@ export function setupLab(enter,leave){
    busy('lab',!!task)
    if(!task)return
    send('position fen '+base+' moves '+game.history({verbose:true}).map(m=>m.lan).join(' '))
-   const depth=[2,3,4,5,6,7,8,10,12,15][level-1]
-   send(bot?'go depth '+depth+' movetime '+(100+level*115):'go depth 8 searchmoves '+task.map(m=>m.lan).join(' '))
+   send(bot?searchLimit(level):'go depth 8 searchmoves '+task.map(m=>m.lan).join(' '))
   }
   const problem=()=>{if(worker===w){stop();msg('Stockfish unavailable. Restart to retry.')}}
   w.onerror=problem
@@ -462,7 +462,7 @@ export function setupLab(enter,leave){
    if(bot){task=null;play(move);return}
    hints.set(move.from,move);overlay();status();next()
   }
-  send('setoption name Skill Level value '+(bot?Math.round((level-1)*20/9):20))
+  send('setoption name Skill Level value '+(bot?skill(level):20))
   next()
  }
 }

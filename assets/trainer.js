@@ -1,3 +1,4 @@
+import {skill,searchLimit} from './strength.js'
 import {puzzleReaction} from './rooky.js'
 import {Chess} from './chess.js'
 import {paint} from './board.js'
@@ -25,12 +26,77 @@ function stop(){
  engine?.terminate()
  engine=null
 }
+// Continue on the same Chess instance to retain turn, castling, and draw history.
+let practice=null
+function playable(){return state==='turn'||state==='practiceTurn'}
+function practiceTurn(){
+ const end=game.isGameOver()
+ const human=game.turn()===(black?'b':'w')
+ state=end?'practiceEnd':human?'practiceTurn':'practiceBot'
+ const status=game.isCheckmate()?'Checkmate · '+(game.turn()==='w'?'Black':'White')+' wins':
+  end?(game.isStalemate()?'Stalemate':'Draw'):human?(black?'Black':'White')+' to move'+(game.inCheck()?' · Check':''):'Stockfish is thinking…'
+ message('Level '+practice.level+' · '+status)
+ controls()
+ if(end||human)return
+ const problem=()=>{
+  stop()
+  state='practiceError'
+  message('Stockfish unavailable. Restart to retry.')
+ }
+ try{
+  const w=engine??=new Worker('stockfish-17.1-lite-single-03e3232.js')
+  w.onerror=()=>{if(engine===w)problem()}
+  w.onmessage=({data})=>{
+   if(engine!==w||!trainer.open||state!=='practiceBot'||!data.startsWith('bestmove '))return
+   const reply=game.moves({verbose:true}).find(m=>m.lan===data.split(' ')[1])
+   if(!reply)return problem()
+   move(reply)
+   practiceTurn()
+  }
+  w.postMessage('setoption name Skill Level value '+skill(practice.level))
+  w.postMessage('position fen '+current[1]+' moves '+game.history({verbose:true}).map(m=>m.lan).join(' '))
+  w.postMessage(searchLimit(practice.level))
+ }catch{problem()}
+}
+function backToPuzzle(){
+ stop()
+ while(ply>practice.ply){game.undo();ply--}
+ last=practice.last
+ selected=null
+ $('pmsg').replaceChildren(...practice.message)
+ practice=null
+ state='done'
+ puzzleReaction('cool')
+ draw();controls()
+}
+$('pContinue').onclick=()=>{
+ if(practice)return backToPuzzle()
+ if(state!=='done'||game.isGameOver())return
+ $('pSide').textContent=black?'You play Black':'You play White'
+ $('pLevel').oninput()
+ $('practiceOptions').showModal()
+}
+$('pLevel').oninput=()=>$('pLevelLabel').textContent='Level '+$('pLevel').value
+$('pCancel').onclick=()=>$('practiceOptions').close()
+$('pStart').onclick=()=>{
+ $('practiceOptions').close()
+ stop()
+ practice={level:Number($('pLevel').value),ply,last,message:Array.from($('pmsg').childNodes)}
+ puzzleReaction('think')
+ practiceTurn()
+}
 function controls(){
+ const available=state==='done'&&!game.isGameOver()
+ $('pContinue').hidden=!practice&&!available
+ $('pContinue').textContent=practice?'Back to puzzle':'Continue vs Stockfish'
+ $('pHint').hidden=$('pSolve').hidden=!!practice||available
+ $('pRetry').textContent=practice?'Restart':'Retry'
+
  const ready=state==='turn'
  $('pRetry').classList.toggle('retryNow',state==='mistake')
  $('pHint').disabled=!ready
  $('pSolve').disabled=!ready
- $('pNext').textContent=state==='done'?'Next puzzle':'Skip'
+ $('pNext').textContent=practice||state==='done'?'Next puzzle':'Skip'
  $('pCount').textContent=progress.solved.length.toLocaleString()+' / '+rows.length.toLocaleString()+' solved'
  $('pStreak').textContent='Streak '+progress.streak
  $('pLine').textContent=game.history().join('  ·  ')
@@ -72,6 +138,7 @@ function opponent(){
 }
 let restarted=false
 function start(retry=false){
+ practice=null
  restarted=retry
  puzzleReaction('think')
  stop()
@@ -95,6 +162,7 @@ function skipSolved(){
  }
 }
 async function load(name){
+ practice=null
  puzzleReaction('think')
  stop()
  const id=++request
@@ -173,6 +241,7 @@ function explain(trial,san){
  w.postMessage('go depth 10')
 }
 function attempt(m,dragged){
+ if(state==='practiceTurn'){move(m,dragged);practiceTurn();return}
  stop()
  const trial=new Chess(game.fen())
  trial.move(m)
@@ -203,16 +272,16 @@ function drop(to,dragged){
 }
 board.onclick=e=>{
  const sq=e.target.closest('[data-square]')?.dataset.square
- if(state!=='turn'||!sq)return
+ if(!playable()||!sq)return
  if(game.get(sq)?.color===game.turn()){
   selected=selected===sq?null:sq
   draw()
  }else if(selected)drop(sq,false)
 }
 installDrag(trainer,board,from=>{
- if(state==='turn'&&from&&game.get(from)?.color===game.turn())return game.get(from)
+ if(playable()&&from&&game.get(from)?.color===game.turn())return game.get(from)
 },d=>{selected=d.from;draw()},(d,to)=>{
- if(state==='turn'&&selected===d.from)drop(to,true)
+ if(playable()&&selected===d.from)drop(to,true)
 })
 $('pHint').onclick=()=>{
  puzzleReaction('think')
@@ -232,6 +301,13 @@ $('pSolve').onclick=()=>{
  step()
 }
 $('pRetry').onclick=()=>{
+ if(practice){
+  const level=practice.level
+  backToPuzzle()
+  $('pLevel').value=level
+  $('pContinue').click()
+  return
+ }
  if(state!=='mistake')return start(true)
  puzzleReaction('think')
  stop()

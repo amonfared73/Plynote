@@ -1,6 +1,6 @@
-# Plynote 1.34
+# Plynote 1.35
 
-**[Download Plynote v1.34 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.34.apk)** · 8.2 MB · Android 8+
+**[Download Plynote v1.35 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.35.apk)** · 8.2 MB · Android 8+
 
 Personal Android 8+ test build. Use a current Android System WebView. Paste a finished standard chess game URL such as https://www.chess.com/game/live/123 or use Share > Plynote. Direct lookup depends on an unofficial Chess.com callback. If unavailable, enter either player and the ending month in UTC to search the public archive. Alternatively paste a standard PGN offline. No login required. Only public lookups go to Chess.com. The app keeps the current game in memory.
 Scores are in pawns from White's perspective. M indicates forced mate. Analysis starts at the selected position then scans remaining positions. Each position is evaluated separately, so repetition history is omitted.
@@ -44,3 +44,5 @@ In Puzzle Trainer, Rooky reacts to your moves. Enable Rooky Coach and Rooky voic
 Use **Language · فارسی** in the sidebar to switch between English and Persian without leaving a game. The choice is saved on the device. Rooky uses an installed offline voice matching the selected language. PGN, FEN, coordinates, opening names and original license texts retain their source format.
 
 برای فارسی‌کردن برنامه، منوی پلای‌نوت را باز کنید و «Language · فارسی» را بزنید. برای شنیدن صدای روکی، یک صدای آفلاین فارسی در تنظیمات گفتار اندروید نصب کنید.
+
+After a non-terminal puzzle, choose Continue vs Stockfish and a level from 1 to 10. You keep your puzzle color. Back to puzzle restores the final position. Practice moves do not affect your streak.
