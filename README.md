@@ -1,6 +1,8 @@
-# Plynote 1.39
+# Plynote 1.40
 
-**[Download Plynote v1.39 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.39.apk)** · 8.2 MB · Android 8+
+**[Download Plynote v1.40 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.40.apk)** · 8.2 MB · Android 8+
+
+In Puzzle Trainer the arrows beside the moves open the previous or next puzzle in the current difficulty, including solved puzzles. Each opens from the start. Skip advances to an unsolved puzzle.
 
 Puzzle Trainer celebrates correct sacrifices using the puzzle solution and the same material-offer rule as Game Analysis.
 

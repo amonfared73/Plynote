@@ -97,7 +97,7 @@ function controls(){
  $('pRetry').classList.toggle('retryNow',state==='mistake')
  $('pHint').disabled=!ready
  $('pSolve').disabled=!ready
- $('pNext').textContent=practice||state==='done'?'Next puzzle':'Skip'
+ $('pSkip').textContent=practice||state==='done'?'Next unsolved':'Skip'
  $('pCount').textContent=progress.solved.length.toLocaleString()+' / '+rows.length.toLocaleString()+' solved'
  $('pStreak').textContent='Streak '+progress.streak
  $('pLine').textContent=game.history().join('  ·  ')
@@ -160,7 +160,6 @@ function skipSolved(){
  for(let n=0;n<rows.length;n++){
   if(!solved.has(rows[progress.index][0]))break
   progress.index=(progress.index+1)%rows.length
-  progress.assisted=false
  }
 }
 async function load(name){
@@ -181,10 +180,14 @@ async function load(name){
   rows=data
   progress={index:0,solved:[],streak:0,assisted:false}
   try{Object.assign(progress,JSON.parse(localStorage.getItem('training-'+name)))}catch{}
-  skipSolved();save();start()
+  // Keep hint use attached to the puzzle, including saves from older versions.
+  progress.helped??=[]
+  if(progress.assisted&&!progress.helped.includes(rows[progress.index][0]))progress.helped.push(rows[progress.index][0])
+  skipSolved();openPuzzle()
  }catch{message('Could not load puzzles. Tap a stage to retry.')}
 }
 function assist(){
+ if(!progress.helped.includes(current[0]))progress.helped.push(current[0])
  progress.assisted=true
  progress.streak=0
  save()
@@ -336,12 +339,20 @@ $('pRetry').onclick=()=>{
  message((black?'Black':'White')+' to move · Try a different move.')
  controls()
 }
-$('pNext').onclick=()=>{
- if(!progress.solved.includes(current[0]))progress.streak=0
- progress.index=(progress.index+1)%rows.length
- progress.assisted=false
- skipSolved();save();start()
+function openPuzzle(){
+ progress.assisted=progress.helped.includes(rows[progress.index][0])
+ save();start()
 }
+function browse(step,skip=false){
+ if(state==='loading'||state==='closed'||!rows?.length)return
+ if(skip&&!progress.solved.includes(current[0]))progress.streak=0
+ progress.index=(progress.index+step+rows.length)%rows.length
+ if(skip)skipSolved()
+ openPuzzle()
+}
+$('pPrev').onclick=()=>browse(-1)
+$('pNext').onclick=()=>browse(1)
+$('pSkip').onclick=()=>browse(1,true)
 for(const b of trainer.querySelectorAll('[data-stage]'))b.onclick=()=>load(b.dataset.stage)
 $('pMenu').onclick=()=>$('brand').click()
 export function setupTrainer(enter,leave){

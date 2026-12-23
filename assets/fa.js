@@ -80,6 +80,8 @@ Continue vs Stockfish|ادامه با استاک‌فیش
 Back to puzzle|بازگشت به معما
 You play White|با مهره‌های سفید بازی می‌کنی
 You play Black|با مهره‌های سیاه بازی می‌کنی
+Previous puzzle|معمای قبلی
+Next unsolved|حل‌نشدهٔ بعدی
 Next puzzle|معمای بعدی
 Promote your pawn|ارتقای پیاده
 Cancel|لغو

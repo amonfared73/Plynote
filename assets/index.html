@@ -242,9 +242,13 @@ header small{letter-spacing:0;font-weight:500}
 #pmsg .praise{color:#acf0bd}.light #pmsg .praise{color:#126542}
 #pDetails{min-width:0}
 #pDetails section{margin:8px 0}
-#pLine{padding:9px 12px;border-radius:10px;background:#233934;color:#b1f5cb;white-space:nowrap;overflow:hidden;font-weight:600;height:39px;margin:6px 0 10px}
+#pBrowse{display:flex;align-items:center;gap:6px;margin:6px 0 10px}
+#pBrowse button{display:grid;place-items:center;flex:0 0 46px;height:40px;padding:0}
+#pBrowse svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+[dir=rtl] #pBrowse svg{transform:scaleX(-1)}
+#pLine{flex:1;min-width:0;padding:9px 12px;border-radius:10px;background:#233934;color:#b1f5cb;white-space:nowrap;overflow:hidden;font-weight:600;height:39px;margin:0}
 #pButtons button:disabled{opacity:.5}
-#pButtons #pNext{flex:1.55}
+#pButtons #pSkip{flex:1.55}
 #trainer #pboard svg.arrows{width:100%;height:100%}
 #pboard .picked{box-shadow:inset 0 0 0 4px #f7bd4c}
 #pboard .target:after{content:'';position:absolute;width:25%;aspect-ratio:1;border-radius:50%;background:#10291e80}
@@ -454,7 +458,7 @@ html[dir=rtl] #styleMenu span{transform:scaleX(-1)}
 <button id="theme" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3A9 9 0 1 0 20 14Z"/></svg>Dark mode<span></span></button>
 <small>App information</small>
 <button id="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11V16M12 7V7.5"/></svg>About Plynote<span>›</span></button>
-<p>Version 1.39 · Stockfish 17.1 Lite</p>
+<p>Version 1.40 · Stockfish 17.1 Lite</p>
 </dialog>
 
 <dialog id="form"><section>Chess.com link or PGN<button id="closeForm">Close</button></section>
@@ -491,8 +495,12 @@ html[dir=rtl] #styleMenu span{transform:scaleX(-1)}
 <section><small id="pMeta"></small><small>Lichess · CC0</small></section>
 <div id="pFeedback"><div id="pRooky" aria-hidden="true"></div><strong id="pmsg" role="status"></strong></div>
 <div id="pActions">
+<div id="pBrowse">
+<button id="pPrev" aria-label="Previous puzzle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg></button>
 <div id="pLine"></div>
-<div id="pButtons"><button id="pHint">Hint</button><button id="pRetry">Retry</button><button id="pSolve">Solution</button><button id="pContinue" hidden>Continue vs Stockfish</button><button id="pNext" class="primary">Skip</button></div>
+<button id="pNext" aria-label="Next puzzle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button>
+</div>
+<div id="pButtons"><button id="pHint">Hint</button><button id="pRetry">Retry</button><button id="pSolve">Solution</button><button id="pContinue" hidden>Continue vs Stockfish</button><button id="pSkip" class="primary">Skip</button></div>
 <section><small id="pCount"></small><small id="pStreak"></small></section>
 </div>
 </div>
