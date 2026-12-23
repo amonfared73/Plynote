@@ -2,6 +2,8 @@
 
 **[Download Plynote v1.40 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.40.apk)** · 8.2 MB · Android 8+
 
+Previous Android downloads · [v1.39](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.39.apk) · [v1.38](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.38.apk)
+
 In Puzzle Trainer the arrows beside the moves open the previous or next puzzle in the current difficulty, including solved puzzles. Each opens from the start. Skip advances to an unsolved puzzle.
 
 Puzzle Trainer celebrates correct sacrifices using the puzzle solution and the same material-offer rule as Game Analysis.
@@ -16,6 +18,8 @@ Personal Android 8+ test build. Use a current Android System WebView. Paste a fi
 Scores are in pawns from White's perspective. M indicates forced mate. Analysis starts at the selected position then scans remaining positions. Each position is evaluated separately, so repetition history is omitted.
  
 ## Build
+For releases, stage the versioned APK in `downloads/`, update the latest link above, then run `python3 scripts/refresh-downloads.py` and stage the README. This keeps the three newest APKs on the main branch.
+
 Use Linux, Java 21, zip, Android platform 35 (/tmp/android-35), Android build tools 35.0.0 (/tmp/android-15), Eclipse ECJ 3.38.0 (/tmp/ecj.jar). Run bash build.sh. The script generates a temporary development key. A rebuild with a different key requires uninstalling the previous build.
  
 ## License
