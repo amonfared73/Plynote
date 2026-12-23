@@ -1,6 +1,8 @@
-# Plynote 1.36
+# Plynote 1.37
 
-**[Download Plynote v1.36 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.36.apk)** · 8.2 MB · Android 8+
+**[Download Plynote v1.37 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.37.apk)** · 8.2 MB · Android 8+
+
+Use the arrows below the board during a Stockfish game to review earlier moves. Return to the latest move to continue playing. Undo still takes back a turn.
 
 Open **Board & pieces** in the sidebar to preview and save any of 25 combinations offline. The five original board finishes pair with Plynote pieces or four sets from [Lichess](https://github.com/lichess-org/lila/tree/master/public/piece). See [art credits and licenses](assets/art-LICENSE).
 

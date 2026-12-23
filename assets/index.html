@@ -151,7 +151,7 @@ nav button svg{width:100%;height:34px;padding:7px;stroke:#e6f4ee;stroke-width:2.
 #lab{width:100%;height:100%;max-width:none;max-height:none;inset:0;margin:0;padding:10px;background:#101a19;border:0;border-radius:0}
 .light #lab{background:#f1f6f3}
 #lab[open]{display:grid;grid-template-columns:min(100%,520px);justify-content:center;align-content:start;gap:8px}
-#lab [hidden]{display:none}
+#lab [hidden]{display:none!important}
 #labTop,#lab .row{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #lab button,#lab select{font:600 13px system-ui;padding:9px 7px;border-radius:12px}
 #matchSetup input{width:100%;accent-color:#58bf89;margin:12px 0}
@@ -389,6 +389,12 @@ html[dir=rtl] #styleMenu span{transform:scaleX(-1)}
  #drawer>*{width:47%!important;flex:none}
  #drawer>button,#drawer #openGame{height:32px}
 }
+#lab #matchNav button{padding:0}
+#matchNav{height:36px}
+#match-count{min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
+#labStatus{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tools{min-width:0}
+#lab #guide{margin-top:5px}
 </style>
 <header><button id="brand" aria-haspopup="dialog" aria-controls="drawer" aria-label="Plynote menu"><b>♜</b> Plynote <svg viewBox="0 0 20 20"><path d="M3 6H17M3 10H17M3 14H17"/></svg></button><button id="pastePGN">Paste PGN</button></header>
 <dialog id="appearance" aria-labelledby="styleTitle">
@@ -418,7 +424,7 @@ html[dir=rtl] #styleMenu span{transform:scaleX(-1)}
 <button id="theme" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3A9 9 0 1 0 20 14Z"/></svg>Dark mode<span></span></button>
 <small>App information</small>
 <button id="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11V16M12 7V7.5"/></svg>About Plynote<span>›</span></button>
-<p>Version 1.36 · Stockfish 17.1 Lite</p>
+<p>Version 1.37 · Stockfish 17.1 Lite</p>
 </dialog>
 
 <dialog id="form"><section>Chess.com link or PGN<button id="closeForm">Close</button></section>

@@ -45,6 +45,8 @@ Username|نام کاربری
 For archive lookup, enter either player and the game’s end month (UTC).|برای جست‌وجو در بایگانی، نام کاربری یکی از بازیکنان و ماه پایان بازی به وقت جهانی را وارد کنید.
 Try sample|بازی نمونه
 Analyze game|تحلیل بازی
+Reviewing moves|مرور حرکت‌ها
+Return to latest move|بازگشت به آخرین حرکت
 Starting position|وضعیت آغازین
 Move arrows|فلش‌ها
 Flip|چرخش

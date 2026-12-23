@@ -36,18 +36,54 @@ export function setupLab(enter,leave){
  <div class="row"><button class="primary" id="chill">Chill mode</button><button id="versus">Play Stockfish</button></div>
  </div>
  <div id="playing" hidden>
- <div id="labStatus"></div>
+ <div id="labStatus"></div><div class="row" id="resumeRow" hidden><button class="primary" id="resumeGame">Return to latest move</button></div><div id="liveTools">
  <div class="row"><button id="undo">Undo</button><button id="restart">Restart</button><button id="resign" hidden>Resign</button><button id="edit">Edit board</button></div>
  <div class="row"><button id="top3" hidden aria-pressed="false">Top 3</button><button id="hints">Top 3</button><button id="showFen">FEN</button><button id="switchMode"></button></div>
  <div class="row" id="exports" hidden><button id="copyGame">Copy PGN</button><button class="primary" id="reviewGame">Analyze game</button></div>
- <div id="ranking" hidden></div><small id="guide"></small>
+ <div id="ranking" hidden></div><small id="guide"></small></div>
  </div>
  </div>
  <dialog id="options"><div id="optionBody"></div><button id="cancelOption">Cancel</button></dialog>`
  const modal=$('options'),msg=text=>$('message').textContent=text
  let draft,rights,ep,clock,review,brush='wp',flipped=false,game,base,mode='edit',human='w',level=5
  let selected=null,hints=new Map(),hintMode='Top 3',worker,task,queue=[],opened=false
- const historyMove=()=>game.history({verbose:true}).pop()||{}
+ // A historical board never owns the engine's live game or its PGN.
+ const nav=$('first').parentElement.cloneNode(true)
+ nav.id='matchNav'
+ for(const el of nav.querySelectorAll('[id]'))el.id='match-'+el.id
+ $('tools').prepend(nav)
+ let cursor=null,line=[],view
+ function navigation(){
+  nav.hidden=mode!=='bot'
+  if(nav.hidden)return
+  const i=cursor??line.length
+  $('match-count').textContent=i+' / '+line.length
+  $('match-first').disabled=$('match-prev').disabled=i===0
+  $('match-next').disabled=$('match-end').disabled=cursor===null
+ }
+ function seek(i){
+  const previous=cursor??line.length
+  if(i<0||i>line.length||i===previous)return
+  const old=new Map(Array.from(board.children,c=>[c.dataset.square,c.querySelector('span')]))
+  selected=null
+  resetHints()
+  cursor=i===line.length?null:i
+  view=cursor===null?null:new Chess(i?line[i-1].after:base)
+  draw();status()
+  if(Math.abs(i-previous)===1){
+   const move=line[Math.max(previous,i)-1]
+   animateMove(board,old,move,i<previous)
+   playMove(move)
+   if(i>previous)tipKing(board,true)
+  }
+  if(!view&&!resigned)suggest()
+ }
+ $('match-first').onclick=()=>seek(0)
+ $('match-prev').onclick=()=>seek((cursor??line.length)-1)
+ $('match-next').onclick=()=>seek(cursor+1)
+ $('match-end').onclick=()=>seek(line.length)
+ $('resumeGame').onclick=()=>seek(line.length)
+
  let cancelHints,ranked=[],showTop=false
  const colors=['#35e982','#56baff','#ffc451']
  function resetHints(){
@@ -101,6 +137,7 @@ export function setupLab(enter,leave){
    stop()
    sessions.set(match,{game,base,mode,human,level,flipped,showTop,resigned})
   }
+  view=cursor=null
   selected=null
   const fresh=!opened||(match!==asMatch&&!sessions.has(asMatch))
   if(!fresh&&match!==asMatch)
@@ -124,6 +161,7 @@ export function setupLab(enter,leave){
  $('launch').onclick=$('launchForm').onclick=()=>open(false)
  $('match').onclick=()=>open(true)
  function setupMatch(){
+  line=[];view=cursor=null
   stop();selected=null;resigned=false;mode='setup';base=start;game=new Chess()
   $('matchSetup').hidden=false;$('editor').hidden=true;$('playing').hidden=true
   $('strength').value=level
@@ -176,6 +214,7 @@ export function setupLab(enter,leave){
   if(lab.open)lab.close()
  }
  lab.onclose=()=>{
+  view=cursor=null
   stop();selected=null;home.prepend(pair);const pending=record;record=null;leave(pending)
  }
  $('rotate').onclick=()=>{flipped=!flipped;draw()}
@@ -274,9 +313,10 @@ export function setupLab(enter,leave){
   }
  }
  function draw(){
-  const editing=mode==='edit'
-  balance(editing?null:game.fen(),flipped,null,!editing,!editing&&game.isDraw())
-  paint(board,editing?{get:s=>draft.get(s),isCheckmate:()=>false}:game,editing?{}:historyMove(),flipped)
+  const editing=mode==='edit',shown=view||game
+  navigation()
+  balance(editing?null:shown.fen(),flipped,null,!editing,!editing&&shown.isDraw())
+  paint(board,editing?{get:s=>draft.get(s),isCheckmate:()=>false}:shown,editing?{}:line[(cursor??line.length)-1]||{},flipped)
   if(selected){
    board.querySelector('[data-square="'+selected+'"]').classList.add('picked')
    for(const m of game.moves({square:selected,verbose:true}))board.querySelector('[data-square="'+m.to+'"]').classList.add('target')
@@ -320,7 +360,7 @@ export function setupLab(enter,leave){
   msg('Drag or tap to edit, then choose a mode.')
   draw()
  }
- function canPlay(){return !resigned&&mode!=='setup'&&!game.isGameOver()&&(mode==='chill'||game.turn()===human)}
+ function canPlay(){return !view&&!resigned&&mode!=='setup'&&!game.isGameOver()&&(mode==='chill'||game.turn()===human)}
  installDrag(lab,board,(from,code)=>{
   if(mode==='edit')return from?draft.get(from):{color:code[0],type:code[1]}
   if(from&&canPlay()&&game.get(from)?.color===game.turn())return game.get(from)
@@ -411,11 +451,25 @@ export function setupLab(enter,leave){
  function play(candidate,dragged=false){
   const old=new Map(Array.from(board.children,c=>[c.dataset.square,c.querySelector('span')]))
   const m=game.move(candidate)
+  if(view){
+   // An engine reply arrived while the player was browsing.
+   busy('lab',false)
+   line.push(m)
+   navigation();status()
+   return
+  }
   playMove(m);refresh()
   if(!dragged)animateMove(board,old,m,false)
   tipKing(board,!dragged)
  }
  function status(){
+  $('resumeRow').hidden=!view
+  $('liveTools').hidden=!!view
+  if(view){
+   msg('Reviewing moves')
+   $('labStatus').textContent='Stockfish · Level '+level+'  ·  '+(line.slice(Math.max(0,cursor-4),cursor).map(m=>m.san).join('  ')||'Starting position')
+   return
+  }
   const over=resigned||game.isGameOver(),bot=mode==='bot'
   let title=side(game.turn())+' to move'+(game.inCheck()?' · Check':'')
   if(resigned)title='You resigned · Stockfish wins'
@@ -425,7 +479,7 @@ export function setupLab(enter,leave){
   else if(mode==='chill'&&!hints.size&&!selected&&hintMode==='All arrows')title+=' · Finding moves…'
   else if(selected&&hints.has(selected))title+=' · Try '+hints.get(selected).san
   msg(title)
-  const moves=game.history()
+  const moves=line.map(m=>m.san)
   $('labStatus').textContent=(bot?'Stockfish · Level '+level:'Chill mode')+'  ·  '+(moves.slice(-4).join('  ')||'Starting position')
   $('exports').hidden=!(match&&over)
   $('resign').hidden=!match||over||!moves.length
@@ -435,6 +489,7 @@ export function setupLab(enter,leave){
   $('undo').disabled=!moves.length||bot&&moves.length===1&&game.turn()===human
  }
  function refresh(){
+  line=game.history({verbose:true})
   stop(true);selected=null;draw();status()
   if(resigned)return
   suggest()
