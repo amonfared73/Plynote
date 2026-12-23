@@ -1,6 +1,8 @@
-# Plynote 1.37
+# Plynote 1.38
 
-**[Download Plynote v1.37 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.37.apk)** · 8.2 MB · Android 8+
+**[Download Plynote v1.38 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.38.apk)** · 8.2 MB · Android 8+
+
+Brilliant moves in Game Analysis get a special Rooky celebration and a glowing landing. Reduced motion keeps the highlight still.
 
 Use the arrows below the board during a Stockfish game to review earlier moves. Return to the latest move to continue playing. Undo still takes back a turn.
 

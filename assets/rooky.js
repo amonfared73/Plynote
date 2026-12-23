@@ -33,7 +33,7 @@ avatar.innerHTML=`<svg viewBox="-5 -9 100 110" aria-hidden="true">
  </g>
  <path id="smirk" fill="#031e17" stroke="#031e17" stroke-width="2" stroke-linecap="round"/>
 </g></g></g></svg>Rooky`
-const mouths={sad:'M32 71Q45 50 61 71Q45 61 32 71',cool:'M39 66Q52 70 61 61Q54 73 39 66',think:'M43 69Q48 63 55 67',shock:'M47 64a4 5 0 1 0 8 0a4 5 0 1 0 -8 0',win:'M35 62Q48 67 61 60Q53 84 35 62'}
+const mouths={hype:'M28 61Q47 67 65 57Q52 92 28 61',sad:'M32 71Q45 50 61 71Q45 61 32 71',cool:'M39 66Q52 70 61 61Q54 73 39 66',think:'M43 69Q48 63 55 67',shock:'M47 64a4 5 0 1 0 8 0a4 5 0 1 0 -8 0',win:'M35 62Q48 67 61 60Q53 84 35 62'}
 const face=avatar.querySelector('svg'),puzzleAvatar=$('pRooky')
 export function puzzleReaction(mood,cheer=''){
  silence()
@@ -81,6 +81,7 @@ const reactions={
  cool:['scaleY(.91)','scaleY(1.025)'],
  think:['rotate(-6deg)','rotate(-4deg)','rotate(2deg)'],
  shock:['translateY(-3px) rotate(6deg)','rotate(-4deg)','rotate(2deg)'],
+ hype:['scale(1.08,.81)','translateY(-8px) rotate(-11deg) scale(1.04)','rotate(9deg) scale(1.03,.96)','translateY(-6px) rotate(-7deg)','rotate(5deg)','rotate(-4deg)'],
  win:['scaleY(.88)','translateY(-7px) rotate(5deg)','scaleY(.94)','translateY(-2px)']
 }
 let active=[]
@@ -91,16 +92,17 @@ function settle(){
 reduced.addListener(settle)
 function react(mood,play){
  settle()
+ avatar.classList.toggle('hype',mood==='hype')
  $('smirk').setAttribute('d',mouths[mood])
  $('pose').setAttribute('transform','rotate('+(mood==='think'?-10:mood==='shock'?6:-5)+' 45 50)')
  if(!play||!enabled||reduced.matches||document.hidden)return
- const duration={sad:680,cool:380,think:770,win:720,shock:490}[mood]
+ const duration={hype:1390,sad:680,cool:380,think:770,win:720,shock:490}[mood]
  function motion(id,frames,delay=0){
   active.push($(id).animate({transform:['none',...frames,'none']},
    {duration,delay,easing:'ease-in-out'}))
  }
  motion('gesture',reactions[mood])
- motion('glasses',mood==='think'?['translateY(5px) rotate(3deg)','translateY(4px)']:
+ motion('glasses',mood==='hype'?['translateY(4px)','translateY(-8px) rotate(-9deg)','translateY(4px) rotate(5deg)','translateY(-3px)','translateY(2px)']:mood==='think'?['translateY(5px) rotate(3deg)','translateY(4px)']:
   ['translateY(-3px)','translateY(2px)'],55)
  motion('smirk',[mood==='shock'?'scale(1.45)':'scale(.8,.55)','scale(1.06,1.14)'])
 }
@@ -184,6 +186,17 @@ export function narrate(p,before,inLine,next,original){
   previous=p;review=p.review;sequence=inLine
   model=coach(p,before,inLine,next)
   if(voice&&enabled&&before&&(inLine||review)&&!document.hidden&&!document.querySelector("dialog[open]"))read(model.text,model.mood,240)
+  // Engine reports can repeat for a position. Celebrate only on a fresh verdict or revisit.
+  if(!inLine&&review?.title==='Brilliant'){
+   const square=$('board').querySelector('[data-square="'+p.to+'"]')
+   const piece=square?.querySelector('span:not(.ghost)')
+   if(piece){
+    const flight=piece.getAnimations?.()[0]
+    const remaining=flight?flight.effect.getComputedTiming().endTime-(flight.currentTime||0):0
+    square.style.setProperty('--arrival',Math.max(0,remaining-125)+'ms')
+    square.classList.add('brilliance')
+   }
+  }
   react(model.mood,!!before&&(inLine||!!review))
  }
  $('why').textContent=enabled?model.text:fallback

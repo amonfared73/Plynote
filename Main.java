@@ -112,6 +112,7 @@ public class Main extends android.app.Activity {
   switch(mood){
    case "think":pitch=.93f;rate=.89f;break;
    case "shock":pitch=1.09f;rate=1.03f;break;
+   case "hype":pitch=1.16f;rate=1.1f;break;
    case "win":pitch=1.06f;rate=1.06f;break;
   }
   speech.setPitch(pitch);

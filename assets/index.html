@@ -395,6 +395,36 @@ html[dir=rtl] #styleMenu span{transform:scaleX(-1)}
 #labStatus{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tools{min-width:0}
 #lab #guide{margin-top:5px}
+/* Brilliant moves use the piece's own coordinate system, including flipped boards. */
+#board .brilliance>span:not(.ghost){z-index:5!important}
+#board .brilliance .rating{z-index:6}
+#board .brilliance>span:not(.ghost)>svg{filter:drop-shadow(0 0 3px #58ffeb)}
+#rooky.hype svg{filter:drop-shadow(0 0 3px #27d6bb)}
+@media(prefers-reduced-motion:no-preference){
+ #board .brilliance>span:not(.ghost)>svg{transform-origin:50% 88%;animation:plant 810ms var(--arrival) both}
+ #board .brilliance>span:not(.ghost)::before,#board .brilliance>span:not(.ghost)::after{
+  content:"";position:absolute;pointer-events:none;inset:1%;border-radius:50%;opacity:0;z-index:-1;
+  background:radial-gradient(ellipse,#fff9bd 0%,#48ffe6a8 40%,transparent 71%);
+  animation:halo 1250ms var(--arrival) ease-out
+ }
+ #board .brilliance>span:not(.ghost)::after{
+  inset:55% 8% 3%;background:none;border:2px solid #fff9cb;box-shadow:0 0 5px 2px #10ffdf,inset 0 0 5px #25ffef;
+  animation:impact 740ms calc(var(--arrival) + 235ms) ease-out
+ }
+ #board .brilliance .rating{animation:stamp 650ms calc(var(--arrival) + 215ms) backwards}
+ #rooky.hype svg{animation:spotlight 1450ms ease-out}
+}
+@keyframes plant{
+ 0%,100%{transform:none}
+ 26%{transform:translateY(-21%) rotate(-7deg) scale(1.13);filter:drop-shadow(0 0 6px #49ffe7)}
+ 38%{transform:scale(1.14,.86)}
+ 58%{transform:scale(.97,1.08) rotate(3deg)}
+ 78%{transform:scale(1.035)}
+}
+@keyframes halo{0%{opacity:0;transform:scale(.6)}25%,49%{opacity:1;transform:scale(1.55)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes impact{0%{opacity:0;transform:scale(.35)}12%{opacity:1}100%{opacity:0;transform:scale(1.95)}}
+@keyframes stamp{0%{transform:scale(.35) rotate(-25deg)}35%{transform:scale(1.45) rotate(9deg)}65%{transform:scale(.9)}}
+@keyframes spotlight{20%,60%{filter:drop-shadow(0 0 4px #ffe078) drop-shadow(0 0 5px #21eace)}}
 </style>
 <header><button id="brand" aria-haspopup="dialog" aria-controls="drawer" aria-label="Plynote menu"><b>♜</b> Plynote <svg viewBox="0 0 20 20"><path d="M3 6H17M3 10H17M3 14H17"/></svg></button><button id="pastePGN">Paste PGN</button></header>
 <dialog id="appearance" aria-labelledby="styleTitle">
@@ -424,7 +454,7 @@ html[dir=rtl] #styleMenu span{transform:scaleX(-1)}
 <button id="theme" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3A9 9 0 1 0 20 14Z"/></svg>Dark mode<span></span></button>
 <small>App information</small>
 <button id="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11V16M12 7V7.5"/></svg>About Plynote<span>›</span></button>
-<p>Version 1.37 · Stockfish 17.1 Lite</p>
+<p>Version 1.38 · Stockfish 17.1 Lite</p>
 </dialog>
 
 <dialog id="form"><section>Chess.com link or PGN<button id="closeForm">Close</button></section>

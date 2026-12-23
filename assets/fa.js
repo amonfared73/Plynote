@@ -316,6 +316,7 @@ const rules=[
  [/^Stockfish’s top move offers a (\w+) to (\S+) /,(_,p,m)=>'در بهترین حرکت، '+t(p)+' با '+ltr(m)+' قابل گرفتن است و موقعیت همچنان مناسب است.'],
  [/^(Close to the engine’s choice of|Playable. Stockfish preferred) (\S+)\.$/,(_,a,m)=>(a.startsWith('Close')?'نزدیک به انتخاب موتور ':'قابل بازی است. پیشنهاد موتور ')+ltr(m)],
  [/^Stockfish chose (\S+)\. (.*)/,(_,m,a)=>'انتخاب استاک‌فیش '+ltr(m)+' بود. '+a.replace('Checkmate.','مات شد.').replace('End of line.','پایان ادامه.').replace('Next:','حرکت بعدی')],
+ [/^What a sacrifice! (.*)/,(_,b)=>'چه قربانی درخشانی! '+fa(b)],
  [/^(Straight from the book|Spot on)\. (.*)/,(_,a,b)=>(a==='Spot on'?'دقیقاً! ':'حرکت کتابی! ')+fa(b)],
  [/^(Watch the reply|Next in this line,|Stockfish prefers) (\S+)\. (.*)/,(_,a,m,b)=>(a.startsWith('Watch')?'به این پاسخ دقت کن':a.startsWith('Next')?'حرکت بعدی':'پیشنهاد استاک‌فیش')+' '+ltr(m)+'. '+fa(b)],
  [/^One continuation after (\S+) is (.*)\.$/,(_,m,b)=>'یک ادامهٔ ممکن بعد از '+ltr(m)+'، '+ltr(b)+' است.'],

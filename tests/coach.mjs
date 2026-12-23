@@ -13,3 +13,12 @@ const p={...game.move('g4'),fen:game.fen(),done:true,bestSan:'Qh4#',best:'d8h4',
 assert.match(coach(p,{},false).text,/Black can now deliver mate/)
 assert.match(coach(game.move('Qh4#'),p,true).text,/mate/)
 assert.equal(spoken('Nf3 → Qxh4#'),'knight to f 3, then queen takes on h 4, checkmate')
+import {grade} from '../assets/review.js'
+const sacrifice=new Chess('5r1k/6pp/7N/8/8/1Q6/8/7K w - - 0 1')
+const before={best:'b3g8',cp:100000}
+const queen={...sacrifice.move('Qg8+'),fen:sacrifice.fen(),cp:100000}
+queen.review=grade(before,queen)
+assert.equal(queen.review.title,'Brilliant')
+assert.equal(coach(queen,before,false).mood,'hype')
+assert.match(coach(queen,before,false).text,/What a sacrifice!/)
+assert.notEqual(coach(queen,before,true).mood,'hype')

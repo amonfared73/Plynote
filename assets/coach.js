@@ -53,7 +53,10 @@ export function coach(p,before,sequence,next){
   return {text,details,mood}
  }
  const reply=line(p),best=line(before)[0]
- if(reply[0]?.san.endsWith('#')){
+ if(r==='Brilliant'){
+  mood='hype'
+  text='What a sacrifice! '+text
+ }else if(reply[0]?.san.endsWith('#')){
   mood='shock'
   text=side(reply[0])+' can now deliver mate with '+reply[0].san+'.'
   details.push(text)
