@@ -25,7 +25,7 @@ drawer.onclick=e=>{
  if(e.target===drawer&&(root.dir==="rtl"?e.clientX<drawer.getBoundingClientRect().left:e.clientX>=drawer.getBoundingClientRect().right))drawer.close()
 }
 window.closePlynoteDialog=()=>{
- for(const id of ['coachDialog','about','drawer','form','promotion','practiceOptions','trainer','options','lab']){
+ for(const id of ['appearance','coachDialog','about','drawer','form','promotion','practiceOptions','trainer','options','lab']){
   const dialog=document.getElementById(id)
   if(dialog?.open){dialog.close();return true}
  }

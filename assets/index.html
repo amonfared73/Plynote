@@ -353,8 +353,55 @@ html[dir=rtl] #promoSide{unicode-bidi:plaintext}
 #pButtons #pContinue{flex:2.6;background:#214635;color:#b1f5cb;white-space:normal;font-size:13px;padding:5px 2px;min-height:42px}
 #pButtons [hidden]{display:none}
 @media(max-height:400px){#practiceOptions section,#pSide{margin:4px 0}}
+[data-board=classic]{--pale:#e8e7d3;--deep:#709388;--finish:none;--coord:#172e28}
+[data-board=walnut]{--pale:#f0d2a2;--deep:#98623f;--finish:var(--grain),linear-gradient(100deg,#40120012,transparent 58%,#ffe4b326);--coord:#fff1d2}
+[data-board=glass]{--pale:#d7f6fa;--deep:#469bae;--finish:linear-gradient(142deg,#fff8,transparent 36%,#ffffff26 37%,transparent 68%,#16558822);--coord:#0c3946}
+[data-board=steel]{--pale:#dce1e6;--deep:#778393;--finish:var(--brush),linear-gradient(118deg,#2c3b5126,#ffffff40 38%,#ffffff08 55%,#111b351f 80%,#fff3);--coord:#111a26}
+[data-board=midnight]{--pale:#d9d4f1;--deep:#58547d;--finish:linear-gradient(135deg,#9687ef22,transparent);--coord:#f1edff}
+:root[data-board]:not([data-board=classic]) :is(#board,#pboard) i:not(.last):not(.mistake),#stylePreview svg{
+ background-color:var(--pale);background-image:var(--finish);background-size:100% 100%}
+:root[data-board]:not([data-board=classic]) :is(#board,#pboard) i.dark:not(.last):not(.mistake),#stylePreview svg:nth-child(even){background-color:var(--deep)}
+:root[data-board=glass] :is(#board,#pboard) i:not(.picked,.dropHere,.mistake,.last),#stylePreview[data-board=glass] svg{box-shadow:inset 1px 1px #fffa,inset -1px -1px #0f516744}
+:is(#board,#pboard) i.dark:not(.last,.mistake) em{color:var(--coord)}
+#appearance{width:min(94%,400px);padding:18px;border-radius:20px}
+#styleTitle{font-size:19px}
+#stylePreview,.choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));direction:ltr}
+#stylePreview{overflow:hidden;border-radius:12px;margin:16px auto 0}
+#stylePreview svg,.choices svg{width:100%;height:auto;aspect-ratio:1;display:block}
+#appearance section{margin:14px 0 8px}
+#appearance section:last-child{margin:20px 0 0}
+#appearance section button{flex:1}
+.choices{gap:9px;padding:3px}
+.choices button{aspect-ratio:1;padding:2px;position:relative;background:#738981;border-radius:10px}
+#boards button{background:var(--finish),conic-gradient(var(--deep) 25%,var(--pale) 0 50%,var(--deep) 0 75%,var(--pale) 0)}
+.choices button[aria-pressed=true]{outline:3px solid #85edb5;outline-offset:2px}
+.light .choices button[aria-pressed=true]{outline-color:#08744b}
+#drawer #styleMenu span{margin-inline-start:auto}
+html[dir=rtl] #styleMenu span{transform:scaleX(-1)}
+#drawer>button,#drawer #openGame{height:clamp(32px,5.25vh,49px)}
+@media(max-height:680px){#drawer>button,#drawer #openGame{height:5vh;font-size:13px}}
+@media(orientation:landscape) and (max-height:600px){
+ #appearance[open]{width:min(95%,680px);display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;align-items:center;padding:12px}
+ #styleChoices{grid-column:2;grid-row:1/3}
+ #stylePreview{margin:0;width:100%}
+ #appearance section,#appearance section:last-child{margin:6px 0}
+ #drawer[open]{display:flex;flex-flow:column wrap;align-content:space-between;width:90vw;padding:8px}
+ #drawer>*{width:47%!important;flex:none}
+ #drawer>button,#drawer #openGame{height:32px}
+}
 </style>
 <header><button id="brand" aria-haspopup="dialog" aria-controls="drawer" aria-label="Plynote menu"><b>♜</b> Plynote <svg viewBox="0 0 20 20"><path d="M3 6H17M3 10H17M3 14H17"/></svg></button><button id="pastePGN">Paste PGN</button></header>
+<dialog id="appearance" aria-labelledby="styleTitle">
+ <strong id="styleTitle">Board &amp; pieces</strong>
+ <div id="stylePreview" aria-hidden="true"></div>
+ <div id="styleChoices">
+ <section><strong>Board</strong><small id="boardName"></small></section>
+ <div id="boards" class="choices"></div>
+ <section><strong>Pieces</strong><small id="pieceName"></small></section>
+ <div id="sets" class="choices"></div>
+ <section><button id="cancelStyle">Cancel</button><button id="applyStyle" class="primary">Apply</button></section>
+ </div>
+</dialog>
 <dialog id="drawer" aria-labelledby="menuTitle">
 <section><strong id="menuTitle"><b>♜</b> Plynote</strong><button id="dismiss" aria-label="Close menu">×</button></section>
 <small>Modes</small>
@@ -367,10 +414,11 @@ html[dir=rtl] #promoSide{unicode-bidi:plaintext}
 <button id="coachSwitch" aria-pressed="true">♜　Rooky Coach<span></span></button>
 <button id="voiceSwitch" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>Rooky voice<span></span></button>
 <button id="sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="waves" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/><path class="mute" d="M16 10L21 15M21 10L16 15"/></svg>Move sounds<span></span></button>
+<button id="styleMenu"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path fill="currentColor" stroke="none" d="M4 4h8v8H4zM12 12h8v8h-8z"/></svg>Board &amp; pieces<span>›</span></button>
 <button id="theme" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3A9 9 0 1 0 20 14Z"/></svg>Dark mode<span></span></button>
 <small>App information</small>
 <button id="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11V16M12 7V7.5"/></svg>About Plynote<span>›</span></button>
-<p>Version 1.35 · Stockfish 17.1 Lite</p>
+<p>Version 1.36 · Stockfish 17.1 Lite</p>
 </dialog>
 
 <dialog id="form"><section>Chess.com link or PGN<button id="closeForm">Close</button></section>

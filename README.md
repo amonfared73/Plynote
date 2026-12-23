@@ -1,6 +1,8 @@
-# Plynote 1.35
+# Plynote 1.36
 
-**[Download Plynote v1.35 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.35.apk)** · 8.2 MB · Android 8+
+**[Download Plynote v1.36 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.36.apk)** · 8.2 MB · Android 8+
+
+Open **Board & pieces** in the sidebar to preview and save any of 25 combinations offline. The five original board finishes pair with Plynote pieces or four sets from [Lichess](https://github.com/lichess-org/lila/tree/master/public/piece). See [art credits and licenses](assets/art-LICENSE).
 
 Personal Android 8+ test build. Use a current Android System WebView. Paste a finished standard chess game URL such as https://www.chess.com/game/live/123 or use Share > Plynote. Direct lookup depends on an unofficial Chess.com callback. If unavailable, enter either player and the ending month in UTC to search the public archive. Alternatively paste a standard PGN offline. No login required. Only public lookups go to Chess.com. The app keeps the current game in memory.
 Scores are in pawns from White's perspective. M indicates forced mate. Analysis starts at the selected position then scans remaining positions. Each position is evaluated separately, so repetition history is omitted.

@@ -1,3 +1,4 @@
+import './appearance.js'
 import "./language.js"
 import {setupCoach,narrate,speaking} from './rooky.js'
 import {busy} from './activity.js'
@@ -303,4 +304,4 @@ if(window.Phone&&Phone.shared()){
  $('form').showModal()
  load()
 }
-Promise.all(['GPL-3','chess-LICENSE','font-license'].map(f=>fetch(f).then(r=>r.text()))).then(a=>$('legal').textContent=a.join('\n'))
+Promise.all(['art-LICENSE','GPL-3','chess-LICENSE','font-license'].map(f=>fetch(f).then(r=>r.text()))).then(a=>$('legal').textContent=a.join('\n'))

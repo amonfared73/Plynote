@@ -16,7 +16,26 @@ const accents={
  k:'M32 25V35M18 42Q32 37 46 42'
 }
 const jewels=[[10,18],[24,13],[40,13],[54,18]]
-export function renderPiece({type,color}){
+import artwork from './art.js'
+export const sets={original:'Plynote',cburnett:'Burnett',merida:'Merida',chessnut:'Chessnut',rhosgfx:'Rhos'}
+let current='original'
+export function changePieces(set){
+ if(current===set)return
+ current=set
+ for(const svg of document.querySelectorAll('svg[data-piece]')){
+  if(svg.closest('#appearance'))continue
+  const [color,type]=svg.dataset.piece
+  svg.outerHTML=renderPiece({color,type})
+ }
+}
+export function renderPiece({type,color},set=current){
+ const key=color+type
+ // Isolate each artist's SVG styles and gradient IDs from the page.
+ if(set!=='original'){
+  const src=encodeURIComponent(artwork[set][key])
+  return `<svg data-piece="${key}" viewBox="0 0 64 64"><image width="64" height="64" href="data:image/svg+xml;charset=utf-8,${src}"/></svg>`
+ }
+
  const light=color==='w'
  const fill=light?'#fffef9':'#363433',edge='#211f20'
  const ink=light?'#302e2e':'#171617'
@@ -24,7 +43,7 @@ export function renderPiece({type,color}){
  const base=type==='p'?12:8
  const crown=type==='q'?jewels.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.7"/>`).join(''):''
  const eye=type==='n'?`<path d="M20 21L27 17Q26 23 20 21M10 31L14 28Q14 32 10 31" fill="${light?edge:'#fffaf0'}" stroke="none"/>`:''
- return `<svg viewBox="0 0 64 64" fill="${fill}" stroke="${edge}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+ return `<svg data-piece="${key}" viewBox="0 0 64 64" fill="${fill}" stroke="${edge}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
  <path d="${bodies[type]}"/>${crown}
  <path d="${accents[type]}" stroke="${ink}" stroke-width="2.2" fill="none"/>${eye}
  <path d="M${base} 54Q${base} 49 ${base+6} 49H${58-base}Q${64-base} 49 ${64-base} 54V57H${base}Z"/>

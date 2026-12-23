@@ -21,6 +21,19 @@ Preferences|تنظیمات
 Rooky voice|صدای روکی
 Move sounds|صدای حرکت‌ها
 Dark mode|حالت تاریک
+Board & pieces|صفحه و مهره‌ها
+Board|صفحه
+Pieces|مهره‌ها
+Classic|کلاسیک
+Walnut|چوب گردو
+Glass|شیشه‌ای
+Steel|فولادی
+Midnight|نیمه‌شب
+Apply|اعمال
+Burnett|برنت
+Merida|مریدا
+Chessnut|چس‌نات
+Rhos|روس
 App information|اطلاعات برنامه
 About Plynote|دربارهٔ پلای‌نوت
 Chess.com link or PGN|لینک Chess.com یا PGN
