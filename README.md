@@ -1,6 +1,8 @@
-# Plynote 1.38
+# Plynote 1.39
 
-**[Download Plynote v1.38 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.38.apk)** · 8.2 MB · Android 8+
+**[Download Plynote v1.39 for Android](https://raw.githubusercontent.com/amonfared73/Plynote/main/downloads/Plynote-1.39.apk)** · 8.2 MB · Android 8+
+
+Puzzle Trainer celebrates correct sacrifices using the puzzle solution and the same material-offer rule as Game Analysis.
 
 Brilliant moves in Game Analysis get a special Rooky celebration and a glowing landing. Reduced motion keeps the highlight still.
 

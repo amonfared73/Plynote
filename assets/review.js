@@ -25,11 +25,18 @@ export function grade(a,p){
   return label('Inaccuracy','?!','#f8d572',why)
  }
  if(p.opening)return label('Book','◆','#dac2ff',p.opening)
- if(best&&p.cp*side>=-50&&value[p.piece]-(value[p.captured]||0)>=2){
-  const reply=new Chess(p.fen).moves({verbose:true}).find(m=>m.to===p.to&&m.captured&&value[m.piece]<value[p.piece])
+ if(best&&p.cp*side>=-50){
+  const reply=sacrificeReply(p)
   if(reply)return label('Brilliant','!!','#53e5dc','Stockfish’s top move offers a '+names[p.piece]+' to '+reply.san+' while keeping a sound position.')
  }
  if(best)return label('Best','★','#aff2b9','Stockfish’s first choice.')
  if(loss<.025)return label('Excellent','!','#92dafa','Close to the engine’s choice of '+a.bestSan+'.')
  return label('Good','✓','#c5dc96','Playable. Stockfish preferred '+a.bestSan+'.')
+}
+
+// Puzzle solutions supply the best line. Analysis also checks the engine score.
+export function sacrificeReply(p){
+ if(!value[p.piece]||value[p.piece]-(value[p.captured]||0)<2)return
+ return new Chess(p.after||p.fen).moves({verbose:true}).find(m=>
+  m.to===p.to&&m.captured&&value[m.piece]<value[p.piece])
 }

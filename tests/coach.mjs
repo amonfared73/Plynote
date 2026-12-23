@@ -22,3 +22,6 @@ assert.equal(queen.review.title,'Brilliant')
 assert.equal(coach(queen,before,false).mood,'hype')
 assert.match(coach(queen,before,false).text,/What a sacrifice!/)
 assert.notEqual(coach(queen,before,true).mood,'hype')
+import {sacrificeReply} from '../assets/review.js'
+assert.equal(sacrificeReply(queen).san,'Rxg8')
+assert.equal(sacrificeReply(new Chess().move('e4')),undefined)

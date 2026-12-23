@@ -176,6 +176,7 @@ Could not load puzzles. Tap a stage to retry.|معماها بارگذاری نش
 Playing the solution…|در حال نمایش پاسخ…
 Solved|حل شد
 Solved with practice|با تمرین حل شد
+What a sacrifice!|چه قربانی درخشانی!
 Correct|درست بود
 Opponent to move|نوبت حریف
 Try a different move.|حرکت دیگری امتحان کن.

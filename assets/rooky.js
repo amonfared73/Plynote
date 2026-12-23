@@ -35,8 +35,8 @@ avatar.innerHTML=`<svg viewBox="-5 -9 100 110" aria-hidden="true">
 </g></g></g></svg>Rooky`
 const mouths={hype:'M28 61Q47 67 65 57Q52 92 28 61',sad:'M32 71Q45 50 61 71Q45 61 32 71',cool:'M39 66Q52 70 61 61Q54 73 39 66',think:'M43 69Q48 63 55 67',shock:'M47 64a4 5 0 1 0 8 0a4 5 0 1 0 -8 0',win:'M35 62Q48 67 61 60Q53 84 35 62'}
 const face=avatar.querySelector('svg'),puzzleAvatar=$('pRooky')
-export function puzzleReaction(mood,cheer=''){
- silence()
+export function puzzleReaction(mood,cheer='',keepSpeaking=false){
+ if(!keepSpeaking)silence()
  if(!mood){
   avatar.prepend(face)
   react(model?.mood||'cool',false)
@@ -46,7 +46,7 @@ export function puzzleReaction(mood,cheer=''){
  puzzleAvatar.dataset.mood=mood
  react(mood,true)
  if(cheer&&enabled&&voice&&!document.hidden&&!$('drawer').open)
-  read(cheer,'win',170)
+  read(cheer,mood==='hype'?'hype':'win',170)
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 // Wait until the drawer is gone so the change is visible, even on narrow screens.
@@ -92,7 +92,7 @@ function settle(){
 reduced.addListener(settle)
 function react(mood,play){
  settle()
- avatar.classList.toggle('hype',mood==='hype')
+ face.parentNode.classList.toggle('hype',mood==='hype')
  $('smirk').setAttribute('d',mouths[mood])
  $('pose').setAttribute('transform','rotate('+(mood==='think'?-10:mood==='shock'?6:-5)+' 45 50)')
  if(!play||!enabled||reduced.matches||document.hidden)return
@@ -187,16 +187,7 @@ export function narrate(p,before,inLine,next,original){
   model=coach(p,before,inLine,next)
   if(voice&&enabled&&before&&(inLine||review)&&!document.hidden&&!document.querySelector("dialog[open]"))read(model.text,model.mood,240)
   // Engine reports can repeat for a position. Celebrate only on a fresh verdict or revisit.
-  if(!inLine&&review?.title==='Brilliant'){
-   const square=$('board').querySelector('[data-square="'+p.to+'"]')
-   const piece=square?.querySelector('span:not(.ghost)')
-   if(piece){
-    const flight=piece.getAnimations?.()[0]
-    const remaining=flight?flight.effect.getComputedTiming().endTime-(flight.currentTime||0):0
-    square.style.setProperty('--arrival',Math.max(0,remaining-125)+'ms')
-    square.classList.add('brilliance')
-   }
-  }
+  if(!inLine&&review?.title==='Brilliant')brilliantLanding($('board'),p)
   react(model.mood,!!before&&(inLine||!!review))
  }
  $('why').textContent=enabled?model.text:fallback
@@ -216,4 +207,15 @@ export function setupCoach(pause){
  $('coachClose').onclick=()=>dialog.close()
  $('listen').onclick=()=>read($('coachNotes').innerText,model?.mood||'cool')
  dialog.onclose=silence
+}
+
+export function brilliantLanding(board,move){
+ const square=board.querySelector('[data-square="'+move.to+'"]')
+ const piece=square?.querySelector('span:not(.ghost)')
+ if(piece){
+  const flight=piece.getAnimations?.()[0]
+  const remaining=flight?flight.effect.getComputedTiming().endTime-(flight.currentTime||0):0
+  square.style.setProperty('--arrival',Math.max(0,remaining-125)+'ms')
+  square.classList.add('brilliance')
+ }
 }

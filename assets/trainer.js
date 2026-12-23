@@ -1,5 +1,6 @@
 import {skill,searchLimit} from './strength.js'
-import {puzzleReaction} from './rooky.js'
+import {sacrificeReply} from './review.js'
+import {puzzleReaction,brilliantLanding} from './rooky.js'
 import {Chess} from './chess.js'
 import {paint} from './board.js'
 import {installDrag} from './drag.js'
@@ -131,6 +132,7 @@ function move(uci,dragged=false){
  playMove(last)
 }
 function opponent(){
+ if($('pRooky').dataset.mood==='hype')puzzleReaction('cool','',true)
  move(line[ply])
  state='turn'
  message((black?'Black':'White')+' to move'+(game.inCheck()?' · In check':''))
@@ -203,7 +205,8 @@ function nextCheer(){
  try{localStorage.setItem('nextCheer',String(cheerIndex))}catch{}
  return text
 }
-function complete(revealed){
+const hypeLine='What a sacrifice!'
+function complete(revealed,brilliant=false){
  state='done'
  const id=current[0]
  if(!revealed&&!progress.solved.includes(id)){
@@ -219,7 +222,8 @@ function complete(revealed){
   title.className='praise'
   title.textContent=nextCheer()
   const perfect=!progress.assisted&&!restarted
-  puzzleReaction(perfect?'win':'cool',perfect?title.textContent:'')
+  if(brilliant)puzzleReaction('hype',perfect?hypeLine+'\n'+title.textContent:hypeLine)
+  else puzzleReaction(perfect?'win':'cool',perfect?title.textContent:'')
   const detail=[progress.assisted?'Solved with practice':'Solved',themes].filter(Boolean).join(' · ')
   $('pmsg').replaceChildren(title,document.createElement('br'),detail)
  }
@@ -259,10 +263,20 @@ function attempt(m,dragged){
   return
  }
  move(m,dragged)
- if(ply===line.length||game.isCheckmate())return complete(false)
- puzzleReaction('cool')
- state='reply';message('Correct · Opponent to move');controls()
- timer=setTimeout(opponent,650)
+ const brilliant=!!sacrificeReply(last)
+ if(brilliant){
+  brilliantLanding(board,last)
+  const badge=document.createElement('b')
+  badge.className='rating'
+  badge.textContent='!!'
+  badge.style.backgroundColor='#53e5dc'
+  badge.setAttribute('aria-label','Brilliant')
+  board.querySelector('[data-square="'+last.to+'"]').append(badge)
+ }
+ if(ply===line.length||game.isCheckmate())return complete(false,brilliant)
+ puzzleReaction(brilliant?'hype':'cool',brilliant?hypeLine:'')
+ state='reply';message(brilliant?hypeLine:'Correct · Opponent to move');controls()
+ timer=setTimeout(opponent,brilliant?1450:650)
 }
 function drop(to,dragged){
  const choices=game.moves({square:selected,verbose:true}).filter(m=>m.to===to)
